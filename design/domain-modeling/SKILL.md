@@ -1,116 +1,116 @@
 ---
 name: domain-modeling
-description: Use when modeling a domain from proposed data and features: suggests aggregates, entities and value objects with typed properties, derived methods and invariants.
+description: Use quando modelar um domínio a partir de dados e funcionalidades propostos: sugere agregados, entidades e objetos de valor com propriedades tipadas, métodos derivados e invariantes.
 ---
 
-# Domain Modeling
+# Modelagem de Domínio
 
-Turns proposed data and features into a tactical domain model: aggregates, entities, value objects, typed properties, behaviors and consistency rules.
+Transforma dados e funcionalidades propostos num modelo tático de domínio: agregados, entidades, objetos de valor, propriedades tipadas, comportamentos e regras de consistência.
 
-The output is a **model specification**, not an implementation. Do not generate code beyond type signatures unless the user asks for it.
+A saída é uma **especificação do modelo**, não uma implementação. Não gere código além de assinaturas de tipos, a menos que o usuário peça.
 
-## Conventions
+## Convenções
 
-- Always write modeling terms as pt-br followed by en-us: Agregado (Aggregate), Raiz do Agregado (Aggregate Root), Entidade (Entity), Objeto de Valor (Value Object), Invariante (Invariant), Política (Policy), Evento de Domínio (Domain Event), Contexto Delimitado (Bounded Context), Linguagem Ubíqua (Ubiquitous Language).
-- Name types, properties and methods in the user's ubiquitous language (whatever language the user's domain speaks).
-- Use the current codebase language types by default, unless the user specifies another language.
+- Sempre escreva os termos de modelagem em pt-BR seguidos do en-US: Agregado (Aggregate), Raiz do Agregado (Aggregate Root), Entidade (Entity), Objeto de Valor (Value Object), Invariante (Invariant), Política (Policy), Evento de Domínio (Domain Event), Contexto Delimitado (Bounded Context), Linguagem Ubíqua (Ubiquitous Language).
+- Nomeie tipos, propriedades e métodos na linguagem ubíqua do usuário (no idioma em que o domínio do usuário fala).
+- Use os tipos da linguagem do código existente por padrão, a menos que o usuário indique outra linguagem. Os mapeamentos abaixo são para TypeScript.
 
-## Core principle
+## Princípio central
 
-You cannot model what you don't understand. A wrong business rule is not saved by any pattern. Before classifying anything, understand the domain; whatever hasn't been stated must be marked as an **assumption** or a **question**, never invented as fact.
+Não dá para modelar o que você não entende. Uma regra de negócio errada não é salva por padrão nenhum. Antes de classificar qualquer coisa, entenda o domínio; o que não foi dito precisa ser marcado como **suposição** ou **pergunta**, nunca inventado como fato.
 
-## Process
+## Processo
 
-### 1. Extract the ubiquitous language
-From the given data and features, list the nouns (concept candidates), the verbs (behavior candidates) and the explicit or implicit rules. Identify ambiguous terms (e.g., a "user" that is at once a credential, a customer and an employee) and split them.
+### 1. Extrair a linguagem ubíqua
+A partir dos dados e funcionalidades informados, liste os substantivos (candidatos a conceitos), os verbos (candidatos a comportamentos) e as regras explícitas ou implícitas. Identifique termos ambíguos (por exemplo, um "usuário" que é ao mesmo tempo credencial, cliente e funcionário) e separe-os.
 
-### 2. Delimit contexts
-Group concepts into Bounded Contexts when the same term carries different meanings or rules. A context is a **model** boundary, not a deployment boundary: it can live in a monolith as a package/module. Do not propose microservices because of it.
-When the domain is still unclear, run `event-storming` first. To map how contexts relate to each other (Shared Kernel, ACL, Customer–Supplier…), use `bounded-context-mapping`.
+### 2. Delimitar contextos
+Agrupe conceitos em Contextos Delimitados quando o mesmo termo carrega significados ou regras diferentes. Um contexto é uma fronteira de **modelo**, não de implantação: pode viver num monólito como pasta/módulo. Não proponha microsserviços por causa disso.
+Quando o domínio ainda não estiver claro, rode `event-storming` antes. Para mapear como os contextos se relacionam (Kernel Compartilhado, Camada Anticorrupção, Cliente–Fornecedor…), use `bounded-context-mapping`.
 
-### 3. Classify each concept
+### 3. Classificar cada conceito
 
-| Concept | Criterion |
+| Conceito | Critério |
 |---|---|
-| Entity | Has an identity that persists through changes; has a lifecycle. |
-| Value Object | Defined solely by its attributes; immutable; equality by value; carries its own validation and behavior. |
-| Aggregate | Transactional consistency boundary. The root is the only entry point for changes. |
+| Entidade | Tem uma identidade que persiste através das mudanças; tem ciclo de vida. |
+| Objeto de Valor | Definido só pelos seus atributos; imutável; igualdade por valor; carrega a própria validação e comportamento. |
+| Agregado | Fronteira de consistência transacional. A raiz é o único ponto de entrada para mudanças. |
 
-Heuristics:
-- Keep aggregates small. If two things don't need to be consistent within the same transaction, they are separate aggregates.
-- Aggregates reference other aggregates **by ID**, never by object.
-- Promote a primitive to a Value Object when a rule, format or behavior is attached to it (e.g., tax ID, Email, Money, Period). With no rule, keep the primitive; don't create VOs out of ritual.
-- Pairs of fields that only make sense together (start/end, amount/currency, latitude/longitude) are strong Value Object candidates.
+Heurísticas:
+- Mantenha os agregados pequenos. Se duas coisas não precisam estar consistentes na mesma transação, são agregados separados.
+- Agregados referenciam outros agregados **por ID**, nunca pelo objeto.
+- Promova um primitivo a Objeto de Valor quando houver uma regra, formato ou comportamento associado (por exemplo, CPF/CNPJ, Email, Dinheiro, Período). Sem regra, mantenha o primitivo; não crie objetos de valor por ritual.
+- Pares de campos que só fazem sentido juntos (início/fim, valor/moeda, latitude/longitude) são fortes candidatos a Objeto de Valor.
 
-### 4. Type the properties
-For each property, define name, type, whether it's required, and its origin (provided, derived, system-generated).
+### 4. Tipar as propriedades
+Para cada propriedade, defina nome, tipo, se é obrigatória e sua origem (informada, derivada, gerada pelo sistema).
 
-Default <language> mappings:
-- Identifier: named type over `uuid.UUID` (e.g., `type ProjectID uuid.UUID`).
-- Date/time: `time.Time`; date-only, when relevant, as its own VO.
-- Duration: `time.Duration`.
-- Money: `Money` VO with `int64` in minor units (cents) + currency. Never `float64`.
-- Enumerations/states: named type over `string` with constants.
-- Optional: pointer only when absence carries domain meaning.
+Mapeamentos padrão em TypeScript:
+- Identificador: tipo com marca (branded) sobre `string` (por exemplo, `type ProjectId = string & { readonly __brand: 'ProjectId' }`), para que um `ProjectId` não seja aceito onde se espera um `CustomerId`.
+- Data/hora: `Date` tratado como instante em UTC (ou `Temporal` onde o projeto já o usa); data sem horário, quando relevante, como objeto de valor próprio.
+- Duração: objeto de valor ou número em milissegundos com a unidade no nome (`durationMs`).
+- Dinheiro: objeto de valor `Money` com o valor em unidades menores (centavos) como `bigint` ou inteiro seguro, mais a moeda. Nunca número de ponto flutuante.
+- Enumerações/estados: união de literais de string (`'open' | 'closed'`), ou o padrão que o código já usa.
+- Opcional: `?`/`undefined` só quando a ausência tem significado no domínio.
 
-### 5. Define behaviors
-- **Derived methods**: computed from properties, never stored (e.g., `Period.Duration() time.Duration` = end − start; `Period.Contains(t time.Time) bool`).
-- **Domain behaviors**: verbs from the ubiquitous language that change state (e.g., `Project.Close(at time.Time) error`), instead of generic setters. Avoid anemic models.
-- State transitions: describe the state machine whenever there is a status.
+### 5. Definir comportamentos
+- **Métodos derivados**: calculados a partir das propriedades, nunca armazenados (por exemplo, `Period.durationMs(): number` = fim − início; `Period.contains(at: Date): boolean`).
+- **Comportamentos de domínio**: verbos da linguagem ubíqua que mudam o estado (por exemplo, `Project.close(at: Date): Result<void, ProjectError>`, ou lançando um erro de domínio tipado, conforme o padrão do código), em vez de setters genéricos. Evite modelos anêmicos.
+- Transições de estado: descreva a máquina de estados sempre que houver um status.
 
-### 6. Define invariants
-For each consistency rule, state:
-- the rule in business language;
-- where it is enforced (Value Object constructor, Aggregate Root method);
-- when it is checked (creation, a specific transition, always).
+### 6. Definir invariantes
+Para cada regra de consistência, enuncie:
+- a regra em linguagem de negócio;
+- onde ela é garantida (construtor do Objeto de Valor, método da Raiz do Agregado);
+- quando é verificada (na criação, numa transição específica, sempre).
 
-Example: "End cannot be before start" → enforced in the `Period` constructor; an invalid `Period` cannot exist.
+Exemplo: "O fim não pode ser antes do início" → garantida na criação de `Period`; um `Period` inválido não pode existir.
 
-Prefer making invalid states unrepresentable through Value Objects over scattering validations.
+Prefira tornar os estados inválidos irrepresentáveis com Objetos de Valor a espalhar validações.
 
-### 7. Extract policies
-Business rules that vary, are configurable or are likely to change (percentages, limits, eligibility criteria) become an explicit, named Policy instead of conditionals buried inside methods. Anyone looking for "where is this limit defined" should find it by name.
+### 7. Extrair políticas
+Regras de negócio que variam, são configuráveis ou tendem a mudar (percentuais, limites, critérios de elegibilidade) viram uma Política explícita e nomeada, em vez de condicionais enterradas nos métodos. Quem procurar "onde esse limite está definido" deve encontrá-lo pelo nome.
 
-### 8. Domain events (optional)
-Suggest Domain Events only when another part of the system needs to react to a fact. Name them in the past tense (`ProjectClosed`). Do not propose Event Sourcing or CQRS without a concrete need.
+### 8. Eventos de domínio (opcional)
+Sugira Eventos de Domínio só quando outra parte do sistema precisar reagir a um fato. Nomeie-os no passado (`ProjectClosed`). Não proponha Event Sourcing ou CQRS sem uma necessidade concreta.
 
-## Output format
+## Formato de saída
 
 ```
-## Context: <Name>
+## Contexto: <Nome>
 
-### Aggregate: <Name> (root: <Entity>)
-Responsibility: <one sentence>
+### Agregado: <Nome> (raiz: <Entidade>)
+Responsabilidade: <uma frase>
 
-**Properties**
-| Property | Type | Required | Origin | Notes |
+**Propriedades**
+| Propriedade | Tipo | Obrigatória | Origem | Notas |
 
-**Derived methods**
-- `Name() Type` — <calculation>
+**Métodos derivados**
+- `nome(): Tipo` — <cálculo>
 
-**Behaviors**
-- `Verb(params) error` — <effect and transition>
+**Comportamentos**
+- `verbo(params): Result<…>` — <efeito e transição>
 
-**Invariants**
-- <rule> — enforced in <where>, checked <when>
+**Invariantes**
+- <regra> — garantida em <onde>, verificada <quando>
 
-#### Inner entities / Value Objects
-<same structure, trimmed>
+#### Entidades internas / Objetos de Valor
+<mesma estrutura, enxuta>
 
-### Policies
-- <Name>: <rule, parameters>
+### Políticas
+- <Nome>: <regra, parâmetros>
 
-### Assumptions and open questions
-- <what was assumed and needs validation with the business>
+### Suposições e perguntas em aberto
+- <o que foi suposto e precisa ser validado com o negócio>
 ```
 
-Always close with **Assumptions and open questions**. They are part of the model, not an appendix: they show where domain knowledge is still missing.
+Sempre feche com **Suposições e perguntas em aberto**. Elas fazem parte do modelo, não são um apêndice: mostram onde ainda falta conhecimento do domínio.
 
-## Avoid
+## Evite
 
-- Inventing business rules and presenting them as fact.
-- A giant aggregate that holds everything.
-- A Value Object for every primitive, with no rule to justify it.
-- Generic setters instead of named behaviors.
-- Patterns applied out of obligation. Knowing where to use them matters more than knowing how.
-- Generating a full implementation without being asked.
+- Inventar regras de negócio e apresentá-las como fato.
+- Um agregado gigante que guarda tudo.
+- Um Objeto de Valor para cada primitivo, sem regra que o justifique.
+- Setters genéricos em vez de comportamentos nomeados.
+- Padrões aplicados por obrigação. Saber onde usá-los importa mais do que saber como.
+- Gerar uma implementação completa sem que peçam.

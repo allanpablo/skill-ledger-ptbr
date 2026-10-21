@@ -1,78 +1,78 @@
 ---
 name: backlog-slicing
-description: Use when turning a requirements specification into deliverable work: splits requirements into small vertical user stories with acceptance criteria, sizes and dependencies, and flags what needs a spike first.
+description: Use quando transformar uma especificação de requisitos em trabalho entregável: divide os requisitos em histórias de usuário pequenas e verticais, com critérios de aceite, tamanhos e dependências, e sinaliza o que precisa de um spike antes.
 ---
 
-# Backlog Slicing
+# Fatiamento do Backlog
 
-Turns a requirements specification into stories that each deliver something a user can see, through every layer, in a few days. Small vertical slices give feedback early, keep pull requests reviewable and make progress real instead of percentage-based.
+Transforma uma especificação de requisitos em histórias que entregam, cada uma, algo que o usuário consegue ver, atravessando todas as camadas, em poucos dias. Fatias verticais pequenas dão feedback cedo, mantêm os pull requests revisáveis e tornam o progresso real em vez de percentual.
 
-The default output is an **ordered story list**. Create issues in a tracker only when the user asks for it.
+A saída padrão é uma **lista ordenada de histórias**. Crie issues num gerenciador só quando o usuário pedir.
 
-## Conventions
+## Convenções
 
-- Input: the specification from `requirements-gathering` (`RF-NN`, `RN-NN`, `RNF-NN`, priorities, acceptance criteria).
-- Stories keep the requirement IDs they cover. Every `RF-NN` ends up in at least one story; a story with no requirement is out of scope or a missing requirement.
-- Story IDs: `ST-NN`. Never reused.
-- Stories in the user's ubiquitous language. No technical tasks disguised as stories.
-- Unknowns go to **Open questions**. Do not invent requirements to fill a slice.
+- Entrada: a especificação de `requirements-gathering` (`RF-NN`, `RN-NN`, `RNF-NN`, prioridades, critérios de aceite).
+- As histórias mantêm os IDs dos requisitos que cobrem. Todo `RF-NN` termina em pelo menos uma história; uma história sem requisito está fora do escopo ou é um requisito faltando.
+- IDs de história: `ST-NN`. Nunca reutilizados.
+- Histórias na linguagem ubíqua do usuário. Nada de tarefas técnicas disfarçadas de história.
+- Incógnitas vão para **Perguntas em aberto**. Não invente requisitos para preencher uma fatia.
 
-## Vertical, not horizontal
+## Vertical, não horizontal
 
-A vertical slice goes through UI/API, application, domain and storage for a narrow piece of behavior. "Create the database tables" or "build the API layer" are horizontal and deliver nothing alone.
+Uma fatia vertical atravessa UI/API, aplicação, domínio e armazenamento para um pedaço estreito de comportamento. "Criar as tabelas do banco" ou "construir a camada de API" são horizontais e não entregam nada sozinhas.
 
-Ways to split, in order of preference:
+Formas de dividir, em ordem de preferência:
 
-1. **Workflow steps**: one story per step of the user's journey (place order → pay → track).
-2. **Happy path first**: the simplest successful path, then each alternative and error path as its own story.
-3. **Business rules**: the core flow with one rule, then one story per added `RN-NN`.
-4. **Data variations**: one payment method first, others later; one country, then more.
-5. **Operations (CRUD)**: create and view first; edit and delete when needed.
-6. **Interface**: a plain version first, rich UI later.
-7. **Defer performance**: make it work, then a story for the `RNF-NN` target, when the requirement allows it.
+1. **Passos do fluxo**: uma história por passo da jornada do usuário (fazer pedido → pagar → acompanhar).
+2. **Caminho feliz primeiro**: o caminho de sucesso mais simples, e depois cada caminho alternativo e de erro como história própria.
+3. **Regras de negócio**: o fluxo central com uma regra, e depois uma história por `RN-NN` acrescentada.
+4. **Variações de dados**: um meio de pagamento primeiro, os outros depois; um país, depois mais.
+5. **Operações (CRUD)**: criar e visualizar primeiro; editar e excluir quando necessário.
+6. **Interface**: uma versão simples primeiro, a interface rica depois.
+7. **Adiar desempenho**: faça funcionar, e depois uma história para a meta do `RNF-NN`, quando o requisito permitir.
 
-## Checks
+## Verificações
 
-- **INVEST**: Independent, Negotiable, Valuable, Estimable, Small, Testable. A story failing "Estimable" needs a spike (`technical-spike`) first. A story failing "Small" is split again.
-- **Size**: S (≤ 1 day), M (2–3 days), L (a week). L is a warning; anything larger must be split.
-- **Acceptance criteria**: Given/When/Then, taken from the requirements, narrowed to what this slice does. They feed `testing` directly.
-- **Non-functional requirements** are attached to the stories they constrain, as acceptance criteria. A separate story only when the work is real and separable (e.g. a load test).
-- **Enablers** (CI, infrastructure, a migration) are allowed only when a story needs them, and are linked to that story.
+- **INVEST**: Independente, Negociável, Valiosa, Estimável, Pequena (Small), Testável. Uma história que falha em "Estimável" precisa de um spike (`technical-spike`) antes. Uma história que falha em "Pequena" é dividida de novo.
+- **Tamanho**: P (≤ 1 dia), M (2–3 dias), G (uma semana). G é um alerta; qualquer coisa maior precisa ser dividida.
+- **Critérios de aceite**: Dado/Quando/Então, tirados dos requisitos, estreitados ao que esta fatia faz. Eles alimentam `testing` diretamente.
+- **Requisitos não funcionais** são anexados às histórias que restringem, como critérios de aceite. Uma história separada só quando o trabalho é real e separável (por exemplo, um teste de carga).
+- **Habilitadores** (CI, infraestrutura, uma migração) só são permitidos quando uma história precisa deles, e ficam ligados a essa história.
 
-## Ordering
+## Ordenação
 
-1. Walking skeleton: the thinnest end-to-end path, deployable.
-2. Then by priority (`Must` before `Should`) and risk: the riskiest assumption is tested earliest.
-3. Respect dependencies, and avoid chains: if B can't start until A ships, check whether the split is right.
+1. Esqueleto andante (walking skeleton): o caminho ponta a ponta mais fino, implantável.
+2. Depois por prioridade (`Must` antes de `Should`) e por risco: a suposição mais arriscada é testada mais cedo.
+3. Respeite as dependências e evite cadeias: se B não pode começar até A ser entregue, verifique se a divisão está certa.
 
-## Format
+## Formato
 
 ```
-## ST-01 — <title in ubiquitous language> [<size>] [<Must/Should/Could>]
-As a <actor>, I want <capability>, so that <benefit>.
-Covers: RF-NN, RN-NN, RNF-NN
-Acceptance criteria:
-- Given <state>, when <action>, then <result>.
-Depends on: <ST-NN | none>
-Notes: <spike needed, open question, out-of-slice>
+## ST-01 — <título na linguagem ubíqua> [<tamanho>] [<Must/Should/Could>]
+Como <ator>, quero <capacidade>, para <benefício>.
+Cobre: RF-NN, RN-NN, RNF-NN
+Critérios de aceite:
+- Dado <estado>, quando <ação>, então <resultado>.
+Depende de: <ST-NN | nenhuma>
+Notas: <spike necessário, pergunta em aberto, fora da fatia>
 ```
 
-Close with:
-- **Coverage**: table of `RF-NN` → stories. Uncovered requirements listed explicitly.
-- **Spikes**: uncertainties to resolve with `technical-spike` before sizing.
-- **Open questions**.
+Feche com:
+- **Cobertura**: tabela `RF-NN` → histórias. Requisitos não cobertos listados explicitamente.
+- **Spikes**: incertezas a resolver com `technical-spike` antes de estimar.
+- **Perguntas em aberto**.
 
-## Next
+## Próximo
 
-- `domain-modeling` and `api-design` per story or group of stories.
-- `testing` turns acceptance criteria into cases.
-- `pull-request`: one story per PR is a good default.
+- `domain-modeling` e `api-design` por história ou grupo de histórias.
+- `testing` transforma os critérios de aceite em casos.
+- `pull-request`: uma história por PR é um bom padrão.
 
-## Avoid
+## Evite
 
-- Horizontal stories by layer ("backend for X", "frontend for X").
-- Stories that are tasks ("refactor service", "write tests").
-- Stories without acceptance criteria.
-- Epics labeled as stories.
-- Estimating in hours or promising dates from sizes.
-- Silently dropping a requirement that didn't fit a slice.
+- Histórias horizontais por camada ("backend de X", "frontend de X").
+- Histórias que são tarefas ("refatorar serviço", "escrever testes").
+- Histórias sem critérios de aceite.
+- Épicos rotulados como histórias.
+- Estimar em horas ou prometer datas a partir dos tamanhos.
+- Descartar em silêncio um requisito que não coube numa fatia.

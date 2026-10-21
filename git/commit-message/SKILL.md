@@ -1,126 +1,128 @@
 ---
 name: commit-message
-description: Use when committing changes or writing a commit message: reads the staged diff, branch name and repo history, writes a Conventional Commits message with type, scope and imperative subject, and commits only after approval.
+description: Use quando fazer commit de mudanças ou escrever uma mensagem de commit: lê o diff em stage, o nome do branch e o histórico do repositório, escreve uma mensagem no padrão Conventional Commits com tipo, escopo e assunto no imperativo, e faz o commit só depois da aprovação.
 ---
 
-# Commit Message
+# Mensagem de Commit
 
-A commit message explains **why** a change exists. The diff already shows **what** changed. A good history lets anyone find when and why a behavior appeared, and lets tools generate changelogs and versions from it.
+Uma mensagem de commit explica **por que** uma mudança existe. O diff já mostra **o que** mudou. Um bom histórico permite a qualquer pessoa descobrir quando e por que um comportamento apareceu, e permite que ferramentas gerem changelogs e versões a partir dele.
 
-The default output is a **proposed message**. Run `git commit` only after the user approves it.
+A saída padrão é uma **mensagem proposta**. Rode `git commit` só depois que o usuário aprovar.
 
-## Conventions
+## Convenções
 
-- Format: [Conventional Commits](https://www.conventionalcommits.org/).
-- Language: the one used in recent history (`git log`). English when there is no history.
-- Repo rules win over this skill: `commitlint.config.*`, `.gitmessage`, `.czrc`, `CONTRIBUTING.md`, or a clear pattern in `git log`.
+- Formato: [Conventional Commits](https://www.conventionalcommits.org/).
+- Idioma: o usado no histórico recente (`git log`). Inglês quando não houver histórico.
+- As regras do repositório prevalecem sobre esta skill: `commitlint.config.*`, `.gitmessage`, `.czrc`, `CONTRIBUTING.md`, ou um padrão claro no `git log`.
 
-## Gather context
+## Reúna o contexto
 
-Read-only, before drafting:
+Somente leitura, antes de redigir:
 
-1. `git status` and `git diff --staged`. If nothing is staged, show `git diff` and ask what to stage. Never run `git add -A` on your own.
-2. `git branch --show-current`: the branch's purpose.
-3. `git log --oneline -20`: language, types and scopes already in use, whether the repo follows Conventional Commits at all.
-4. `git log <base>..HEAD --oneline` (base is usually `main`): what the branch already contains, so the new commit fits the story.
-5. The repo config files listed under Conventions, if present.
+1. `git status` e `git diff --staged`. Se nada estiver em stage, mostre o `git diff` e pergunte o que colocar em stage. Nunca rode `git add -A` por conta própria.
+2. `git branch --show-current`: a finalidade do branch.
+3. `git log --oneline -20`: idioma, tipos e escopos já usados, e se o repositório segue Conventional Commits.
+4. `git log <base>..HEAD --oneline` (a base costuma ser `main`): o que o branch já contém, para o commit novo se encaixar na história.
+5. Os arquivos de configuração do repositório listados em Convenções, se existirem.
 
-## Branch purpose → type hint
+## Finalidade do branch → sugestão de tipo
 
-| Branch prefix | Default type |
+| Prefixo do branch | Tipo padrão |
 |---|---|
 | `feat/`, `feature/` | `feat` |
 | `fix/`, `bugfix/` | `fix` |
-| `hotfix/` | `fix` (say in the body what was broken in production) |
+| `hotfix/` | `fix` (diga no corpo o que estava quebrado em produção) |
 | `refactor/` | `refactor` |
 | `docs/` | `docs` |
 | `test/` | `test` |
-| `perf/`, `build/`, `ci/`, `chore/` | same as the prefix |
+| `perf/`, `build/`, `ci/`, `chore/` | o mesmo do prefixo |
 | `release/` | `chore(release)` |
 
-The branch is a **hint**; the diff wins. A commit that only adds tests on `feat/login` is `test`, not `feat`.
+O branch é uma **sugestão**; o diff manda. Um commit que só acrescenta testes em `feat/login` é `test`, não `feat`.
 
-A ticket ID in the branch name (`feat/ABC-123-login`) goes in the footer as `Refs: ABC-123`. Never invent one.
+Um ID de ticket no nome do branch (`feat/ABC-123-login`) vai no rodapé como `Refs: ABC-123`. Nunca invente um.
 
-## Types
+## Tipos
 
-| Type | Use when |
+| Tipo | Use quando |
 |---|---|
-| `feat` | Adds a capability the user or caller can observe. |
-| `fix` | Corrects an observable bug. |
-| `refactor` | Changes structure without changing behavior. |
-| `perf` | Same behavior, measurably faster or lighter. |
-| `docs` | Documentation only. |
-| `test` | Adds or fixes tests only. |
-| `build` | Build system, dependencies, packaging. |
-| `ci` | CI pipelines and their scripts. |
-| `style` | Formatting only, no code meaning changes. |
-| `chore` | Maintenance that fits nothing above. |
-| `revert` | Reverts a previous commit; reference its hash in the body. |
+| `feat` | Adiciona uma capacidade que o usuário ou quem chama consegue observar. |
+| `fix` | Corrige um bug observável. |
+| `refactor` | Muda a estrutura sem mudar o comportamento. |
+| `perf` | Mesmo comportamento, mensuravelmente mais rápido ou mais leve. |
+| `docs` | Só documentação. |
+| `test` | Só adiciona ou corrige testes. |
+| `build` | Sistema de build, dependências, empacotamento. |
+| `ci` | Pipelines de CI e seus scripts. |
+| `style` | Só formatação, sem mudar o significado do código. |
+| `chore` | Manutenção que não se encaixa em nada acima. |
+| `revert` | Reverte um commit anterior; referencie o hash dele no corpo. |
 
-When two types fit, pick the one describing the user-visible effect: a fix that required a refactor is `fix`.
+Quando dois tipos servirem, escolha o que descreve o efeito visível ao usuário: uma correção que exigiu uma refatoração é `fix`.
 
-## Scope
+## Escopo
 
-- The dominant module, package or folder touched (`auth`, `api`, `quality`).
-- Reuse scopes already in history before creating a new one.
-- Omit the scope when the change spans the whole repo. Never invent one to fill the slot.
+- O módulo, pacote ou pasta predominante na mudança (`auth`, `api`, `quality`).
+- Reutilize escopos que já existem no histórico antes de criar um novo.
+- Omita o escopo quando a mudança abranger o repositório inteiro. Nunca invente um só para preencher.
 
-## Format
+## Formato
 
 ```
-<type>(<scope>)!: <subject>
+<tipo>(<escopo>)!: <assunto>
 
-<body>
+<corpo>
 
-BREAKING CHANGE: <what breaks and how to migrate>
+BREAKING CHANGE: <o que quebra e como migrar>
 Refs: <ticket>
 ```
 
-- **Subject**: imperative mood, ≤ 50 characters (hard limit 72), lowercase after the colon unless history says otherwise, no trailing period. Test: "If applied, this commit will *<subject>*".
-- **Body**: only when the why is not obvious from the subject. Motivation, trade-offs, side effects. Wrap at 72. Not a list of files.
-- **Breaking change**: `!` after the type/scope **and** a `BREAKING CHANGE:` footer, for any break in API, contract, schema, config or CLI.
-- **Trailers**: keep any the repo or tool requires (`Co-Authored-By`, `Signed-off-by`).
+- **Assunto**: no imperativo, ≤ 50 caracteres (limite rígido de 72), minúsculo depois dos dois-pontos, a menos que o histórico diga outra coisa, sem ponto final. Teste: "Se aplicado, este commit vai *<assunto>*".
+- **Corpo**: só quando o porquê não fica óbvio pelo assunto. Motivação, trade-offs, efeitos colaterais. Quebre em 72 colunas. Não é uma lista de arquivos.
+- **Mudança incompatível**: `!` depois do tipo/escopo **e** um rodapé `BREAKING CHANGE:`, para qualquer quebra em API, contrato, esquema, configuração ou CLI.
+- **Trailers**: mantenha os que o repositório ou a ferramenta exigem (`Co-Authored-By`, `Signed-off-by`).
 
-## Atomic commits
+## Commits atômicos
 
-One commit, one reason to change. Signs the staged diff should be split:
+Um commit, um motivo para mudar. Sinais de que o diff em stage deveria ser dividido:
 
-- unrelated scopes in the same diff;
-- a feature mixed with a refactor or with formatting;
-- the subject needs "and" to be honest.
+- escopos não relacionados no mesmo diff;
+- uma funcionalidade misturada com uma refatoração ou com formatação;
+- o assunto precisa de "e" para ser honesto.
 
-Propose the groups, each with its message and the command to stage it (`git add <paths>`, or `git add -p` for hunks in the same file). The user decides; do not stage on your own.
+Proponha os grupos, cada um com sua mensagem e o comando para colocá-lo em stage (`git add <caminhos>`, ou `git add -p` para trechos no mesmo arquivo). O usuário decide; não coloque nada em stage por conta própria.
 
-## Workflow
+## Fluxo
 
-1. Gather context.
-2. Classify type and scope; check for a split.
-3. Show the proposed message (and the split, if any).
-4. On approval, commit with a heredoc so the body keeps its formatting:
+1. Reúna o contexto.
+2. Classifique tipo e escopo; verifique se cabe uma divisão.
+3. Mostre a mensagem proposta (e a divisão, se houver).
+4. Com a aprovação, faça o commit com um heredoc para o corpo manter a formatação:
    ```sh
    git commit -F - <<'EOF'
-   <message>
+   <mensagem>
    EOF
    ```
-5. Show `git log -1 --stat`.
+5. Mostre `git log -1 --stat`.
 
-Never `--amend`, `--no-verify` or push unless asked. If a hook fails, report it, fix the cause and create a new commit.
+Nunca `--amend`, `--no-verify` ou push, a menos que peçam. Se um hook falhar, reporte, corrija a causa e crie um commit novo.
 
-## Next
+## Próximo
 
-`pull-request` describes the branch's commits for review; `release-notes` turns them into a version and a changelog.
+`pull-request` descreve os commits do branch para revisão; `release-notes` os transforma numa versão e num changelog.
 
-## Examples
+## Exemplos
 
-| Situation | Message |
+| Situação | Mensagem |
 |---|---|
-| `feat/ABC-42-export` adds CSV export | `feat(reports): add CSV export` + footer `Refs: ABC-42` |
-| `hotfix/login-timeout` | `fix(auth): renew session before token expiry` + body on the production symptom |
-| Skills moved into category folders | `refactor: group skills into category folders` |
-| Endpoint renamed | `feat(api)!: rename /users to /accounts` + `BREAKING CHANGE: clients must call /accounts` |
+| `feat/ABC-42-export` adiciona exportação em CSV | `feat(reports): add CSV export` + rodapé `Refs: ABC-42` |
+| `hotfix/login-timeout` | `fix(auth): renew session before token expiry` + corpo com o sintoma em produção |
+| Skills movidas para pastas de categoria | `refactor: group skills into category folders` |
+| Endpoint renomeado | `feat(api)!: rename /users to /accounts` + `BREAKING CHANGE: clients must call /accounts` |
 
-Split proposal, when a new skill and a folder move are staged together:
+Num repositório com histórico em português, as mesmas mensagens seriam, por exemplo, `feat(reports): adiciona exportação em CSV`.
+
+Proposta de divisão, quando uma skill nova e uma movimentação de pastas estão em stage juntas:
 
 ```
 1. git add design/ quality/ compliance/ requirements/
@@ -129,13 +131,13 @@ Split proposal, when a new skill and a folder move are staged together:
    feat(git): add commit-message skill
 ```
 
-## Avoid
+## Evite
 
-- Past or third-person tense ("added", "adds").
-- Vague subjects: "update files", "fixes", "wip", "changes".
-- Listing files in the body.
-- Mixing unrelated changes in one commit.
-- Inventing scopes or ticket IDs.
-- Claiming tests pass without running them.
-- Committing without approval.
-- Overriding the repo's own conventions with this skill's defaults.
+- Passado ou terceira pessoa no assunto ("added", "adds", "adicionado").
+- Assuntos vagos: "atualiza arquivos", "fixes", "wip", "mudanças".
+- Listar arquivos no corpo.
+- Misturar mudanças não relacionadas num commit.
+- Inventar escopos ou IDs de ticket.
+- Afirmar que os testes passam sem rodá-los.
+- Fazer commit sem aprovação.
+- Sobrepor as convenções do próprio repositório com os padrões desta skill.

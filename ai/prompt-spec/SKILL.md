@@ -1,79 +1,79 @@
 ---
 name: prompt-spec
-description: Use when handing implementation work to an AI coding agent: turns a story or requirement into directive, copy-ready prompts, separate for backend and frontend, that require the agent to analyze the existing code before changing anything and define scope, constraints and done criteria.
+description: Use quando passar trabalho de implementação para um agente de IA de código: transforma uma história ou requisito em prompts diretivos, prontos para colar, separados para backend e frontend, que exigem que o agente analise o código existente antes de mudar qualquer coisa e definem escopo, restrições e critérios de pronto.
 ---
 
-# Prompt Spec
+# Especificação de Prompt
 
-A coding agent does what the prompt makes easy. A vague prompt gets a plausible implementation that ignores the codebase's patterns, adds dependencies and touches unrelated files. A directive prompt states the goal, forces the agent to learn the code first, fences the scope and defines "done" as commands that pass.
+Um agente de código faz o que o prompt torna fácil. Um prompt vago recebe uma implementação plausível que ignora os padrões do código, adiciona dependências e mexe em arquivos não relacionados. Um prompt diretivo declara o objetivo, obriga o agente a aprender o código antes, cerca o escopo e define "pronto" como comandos que passam.
 
-The default output is **one prompt per side (backend, frontend), ready to paste**, plus the order to run them. This skill writes prompts; it doesn't run the agent.
+A saída padrão é **um prompt por lado (backend, frontend), pronto para colar**, mais a ordem de execução. Esta skill escreve prompts; não executa o agente.
 
-## Conventions
+## Convenções
 
-- Inputs: a story with acceptance criteria from `backlog-slicing`; the contract from `api-design`; the model from `domain-modeling`; the repo itself (read its README, CLAUDE.md/AGENTS.md and layout before writing).
-- Prompt language: the user's, unless the codebase's docs and agent files are in another one.
-- Imperative, specific sentences. No politeness filler, no motivational text.
-- Reference real paths, types and commands from the repo. Read them first; never invent a file or a script.
-- One prompt = one story or slice. A prompt that needs "and also…" is two prompts.
+- Entradas: uma história com critérios de aceite de `backlog-slicing`; o contrato de `api-design`; o modelo de `domain-modeling`; o próprio repositório (leia o README, o CLAUDE.md/AGENTS.md e a estrutura antes de escrever).
+- Idioma do prompt: o do usuário, a menos que a documentação do código e os arquivos de agente estejam em outro.
+- Frases imperativas e específicas. Sem gentilezas de enchimento, sem texto motivacional.
+- Referencie caminhos, tipos e comandos reais do repositório. Leia-os antes; nunca invente um arquivo ou script.
+- Um prompt = uma história ou fatia. Um prompt que precisa de "e também…" são dois prompts.
 
-## Why separate backend and frontend
+## Por que separar backend e frontend
 
-They have different codebases or folders, conventions, tests and reviewers. The **API contract is the seam**: the backend prompt implements it, the frontend prompt consumes it. Both prompts quote the same contract, so they can run in parallel or in sequence without drifting. Run the backend first when the contract is new; in parallel when it already exists.
+Eles têm bases de código ou pastas, convenções, testes e revisores diferentes. O **contrato da API é a costura**: o prompt de backend o implementa, o prompt de frontend o consome. Os dois citam o mesmo contrato, então podem rodar em paralelo ou em sequência sem divergir. Rode o backend primeiro quando o contrato é novo; em paralelo quando ele já existe.
 
-## Prompt structure
+## Estrutura do prompt
 
-Every prompt has these sections, in this order:
+Todo prompt tem estas seções, nesta ordem:
 
-1. **Goal**: one or two sentences, the user-visible outcome. Reference the story ID.
-2. **Step 0, analyze before implementing** (mandatory): list what to read and what to report back **before writing code**:
-   - the files and packages that handle similar features (name them);
-   - the patterns to copy (error handling, validation, tests, naming);
-   - the agent files (CLAUDE.md, AGENTS.md) and linters' configs;
-   - a short plan: files to create or change, and why.
-   Instruct the agent to stop after the report if something contradicts the prompt.
-3. **Context**: the domain rules (`RN-NN`), the contract (endpoint spec or types), the relevant ADRs. Quote them; don't paraphrase rules.
-4. **Requirements**: acceptance criteria as Given/When/Then, verbatim.
-5. **Constraints**:
-   - follow existing conventions found in step 0;
-   - no new dependencies without asking;
-   - tests ship with the change (per `testing` / `ts-testing`);
-   - no unrelated refactors, renames or formatting;
-   - no changes to the contract (the other side depends on it).
-6. **Out of scope**: what not to do, explicitly (the other side, future stories, migrations owned by someone else).
-7. **Done when**: commands that must pass (`tsc --noEmit`, `npm test`, linters, build, as the repo defines them), and the acceptance criteria demonstrated.
-8. **Stop and ask if**: the contract is impossible as written, a rule is ambiguous, the change needs a migration or a new dependency, or step 0 finds an existing implementation.
-9. **Deliver**: a summary of changed files, how it was tested, and a proposed commit message (`commit-message`).
+1. **Objetivo**: uma ou duas frases, o resultado visível ao usuário. Referencie o ID da história.
+2. **Passo 0, analisar antes de implementar** (obrigatório): liste o que ler e o que relatar **antes de escrever código**:
+   - os arquivos e módulos que tratam de funcionalidades parecidas (nomeie-os);
+   - os padrões a copiar (tratamento de erro, validação, testes, nomes);
+   - os arquivos de agente (CLAUDE.md, AGENTS.md) e as configurações dos linters;
+   - um plano curto: arquivos a criar ou alterar, e por quê.
+   Instrua o agente a parar depois do relatório se algo contradisser o prompt.
+3. **Contexto**: as regras do domínio (`RN-NN`), o contrato (especificação do endpoint ou tipos), os ADRs relevantes. Cite-os; não parafraseie regras.
+4. **Requisitos**: os critérios de aceite em Dado/Quando/Então, literalmente.
+5. **Restrições**:
+   - seguir as convenções encontradas no passo 0;
+   - nenhuma dependência nova sem perguntar;
+   - os testes vão junto com a mudança (conforme `testing` / `ts-testing`);
+   - nada de refatorações, renomeações ou formatação não relacionadas;
+   - nenhuma mudança no contrato (o outro lado depende dele).
+6. **Fora do escopo**: o que não fazer, explicitamente (o outro lado, histórias futuras, migrações que são de outra pessoa).
+7. **Pronto quando**: comandos que precisam passar (`tsc --noEmit`, `npm test`, linters, build, como o repositório os define), e os critérios de aceite demonstrados.
+8. **Pare e pergunte se**: o contrato for impossível como escrito, uma regra for ambígua, a mudança precisar de uma migração ou de uma dependência nova, ou o passo 0 encontrar uma implementação existente.
+9. **Entregue**: um resumo dos arquivos alterados, como foi testado e uma mensagem de commit proposta (`commit-message`).
 
-## Format
+## Formato
 
 ````
-## Execution order
-<backend → frontend | parallel>, because <reason>
+## Ordem de execução
+<backend → frontend | paralelo>, porque <motivo>
 
-## Backend prompt
+## Prompt de backend
 ```text
-<sections 1–9>
+<seções 1–9>
 ```
 
-## Frontend prompt
+## Prompt de frontend
 ```text
-<sections 1–9>
+<seções 1–9>
 ```
 ````
 
-Omit a side when the story touches only one, and say so.
+Omita um lado quando a história só mexe no outro, e diga isso.
 
-## Next
+## Próximo
 
-- After the agent runs: `ts-code-review` (or the language's review), then `commit-message` and `pull-request`.
-- If step 0 reveals a design question: `architecture-decision-record` or `technical-spike` before continuing.
+- Depois que o agente rodar: `ts-code-review` (ou a revisão da linguagem), depois `commit-message` e `pull-request`.
+- Se o passo 0 revelar uma questão de design: `architecture-decision-record` ou `technical-spike` antes de continuar.
 
-## Avoid
+## Evite
 
-- "Implement feature X" with no context.
-- Skipping step 0, or letting the agent code before reporting its analysis.
-- One prompt for backend and frontend together.
-- Paths, scripts or types that don't exist in the repo.
-- Letting the agent change the contract or add dependencies silently.
-- "Done" without commands that prove it.
+- "Implemente a funcionalidade X" sem contexto.
+- Pular o passo 0, ou deixar o agente codificar antes de relatar a análise.
+- Um prompt só para backend e frontend juntos.
+- Caminhos, scripts ou tipos que não existem no repositório.
+- Deixar o agente mudar o contrato ou adicionar dependências em silêncio.
+- "Pronto" sem comandos que o provem.

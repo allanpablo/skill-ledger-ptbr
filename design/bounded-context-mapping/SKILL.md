@@ -1,84 +1,84 @@
 ---
 name: bounded-context-mapping
-description: Use when a system spans more than one model or team: identifies bounded contexts, classifies subdomains, and maps the relationships between contexts (Partnership, Shared Kernel, Customer–Supplier, Conformist, Anticorruption Layer, Open Host Service) with their integration style.
+description: Use quando um sistema abrange mais de um modelo ou time: identifica contextos delimitados, classifica subdomínios e mapeia as relações entre contextos (Parceria, Kernel Compartilhado, Cliente–Fornecedor, Conformista, Camada Anticorrupção, Serviço de Host Aberto) com seu estilo de integração.
 ---
 
-# Bounded Context Mapping
+# Mapeamento de Contextos Delimitados
 
-A context map shows where each model is valid and how models talk to each other. Most integration pain comes from relationships nobody named: a team silently conforming to another's model, or a shared table that couples two contexts.
+Um mapa de contextos mostra onde cada modelo é válido e como os modelos conversam entre si. A maior parte da dor de integração vem de relações que ninguém nomeou: um time se conformando em silêncio ao modelo de outro, ou uma tabela compartilhada que acopla dois contextos.
 
-The output is a **context map and a relationship table**. It describes the current state, the target state, or both. Say which one.
+A saída é um **mapa de contextos e uma tabela de relações**. Ela descreve o estado atual, o estado alvo, ou os dois. Diga qual.
 
-## Conventions
+## Convenções
 
-- Strategic terms as pt-br followed by en-us: Contexto Delimitado (Bounded Context), Subdomínio (Subdomain), Núcleo (Core), Suporte (Supporting), Genérico (Generic), Mapa de Contextos (Context Map), Montante (Upstream), Jusante (Downstream), Kernel Compartilhado (Shared Kernel), Camada Anticorrupção (Anticorruption Layer), Serviço de Host Aberto (Open Host Service), Linguagem Publicada (Published Language).
-- Inputs: candidate contexts and pivotal events from `event-storming`; contexts from `domain-modeling` step 2; teams and existing systems from the user.
-- A context is a model boundary, not a deployment unit. It can be a folder or module in a monolith (see `ts-module-layout`).
-- Unknown ownership or team structure goes to **Open questions**.
+- Termos estratégicos em pt-BR seguidos do en-US: Contexto Delimitado (Bounded Context), Subdomínio (Subdomain), Núcleo (Core), Suporte (Supporting), Genérico (Generic), Mapa de Contextos (Context Map), Montante (Upstream), Jusante (Downstream), Kernel Compartilhado (Shared Kernel), Camada Anticorrupção (Anticorruption Layer), Serviço de Host Aberto (Open Host Service), Linguagem Publicada (Published Language).
+- Entradas: contextos candidatos e eventos pivô de `event-storming`; contextos do passo 2 de `domain-modeling`; times e sistemas existentes, do usuário.
+- Um contexto é uma fronteira de modelo, não uma unidade de implantação. Pode ser uma pasta ou módulo num monólito (veja `ts-module-layout`).
+- Propriedade ou estrutura de times desconhecida vai para **Perguntas em aberto**.
 
-## Process
+## Processo
 
-### 1. Find the contexts
-Signals of a boundary: the same word means different things ("Customer" in Sales vs Billing); different rules for the same concept; a pivotal event where ownership changes; a different team or external system. Name each context after its business capability, not a technology.
+### 1. Encontrar os contextos
+Sinais de fronteira: a mesma palavra significa coisas diferentes ("Cliente" em Vendas vs. Faturamento); regras diferentes para o mesmo conceito; um evento pivô onde a propriedade muda; um time ou sistema externo diferente. Nomeie cada contexto pela capacidade de negócio, não por uma tecnologia.
 
-### 2. Classify subdomains
-- **Core**: where the business competes. Build it, with the best people and the richest model.
-- **Supporting**: needed and specific, not differentiating. Build it simply.
-- **Generic**: solved problems (auth, payments, email). Buy or use a library.
+### 2. Classificar os subdomínios
+- **Núcleo**: onde o negócio compete. Construa, com as melhores pessoas e o modelo mais rico.
+- **Suporte**: necessário e específico, mas não diferencia. Construa de forma simples.
+- **Genérico**: problemas resolvidos (autenticação, pagamentos, e-mail). Compre ou use uma biblioteca.
 
-### 3. Map each relationship
-For every pair of contexts that exchange data or calls, state the direction (**upstream** influences, **downstream** depends) and the pattern:
+### 3. Mapear cada relação
+Para cada par de contextos que trocam dados ou chamadas, declare a direção (**montante** influencia, **jusante** depende) e o padrão:
 
-| Pattern | Meaning | Use when |
+| Padrão | Significado | Use quando |
 |---|---|---|
-| Partnership | Two teams succeed or fail together; they coordinate changes | Tightly linked goals, close teams |
-| Shared Kernel | A small shared model/code both own | Very stable shared concepts; keep it tiny |
-| Customer–Supplier | Upstream plans for downstream's needs | Downstream has a voice in the upstream's priorities |
-| Conformist | Downstream adopts the upstream model as is | Upstream won't change and its model is acceptable |
-| Anticorruption Layer (ACL) | Downstream translates the upstream model into its own | Upstream model is poor, legacy or external; protects the core |
-| Open Host Service + Published Language | Upstream offers a stable protocol and documented schema for many consumers | Many downstreams; public or platform APIs |
-| Separate Ways | No integration; duplicate instead | Integration costs more than it returns |
+| Parceria (Partnership) | Dois times têm sucesso ou fracassam juntos; coordenam as mudanças | Objetivos muito ligados, times próximos |
+| Kernel Compartilhado (Shared Kernel) | Um modelo/código pequeno que os dois mantêm | Conceitos compartilhados muito estáveis; mantenha-o mínimo |
+| Cliente–Fornecedor (Customer–Supplier) | O montante planeja para as necessidades do jusante | O jusante tem voz nas prioridades do montante |
+| Conformista (Conformist) | O jusante adota o modelo do montante como ele é | O montante não vai mudar e o modelo dele é aceitável |
+| Camada Anticorrupção (ACL) | O jusante traduz o modelo do montante para o seu | O modelo do montante é ruim, legado ou externo; protege o núcleo |
+| Serviço de Host Aberto + Linguagem Publicada | O montante oferece um protocolo estável e um esquema documentado para muitos consumidores | Muitos jusantes; APIs públicas ou de plataforma |
+| Caminhos Separados (Separate Ways) | Sem integração; duplica-se em vez disso | Integrar custa mais do que retorna |
 
-Core domains consuming external or legacy systems should almost always use an ACL.
+Domínios de núcleo que consomem sistemas externos ou legados quase sempre devem usar uma Camada Anticorrupção.
 
-### 4. Choose the integration style
-Synchronous call (API), asynchronous domain events, or shared database. A shared database between contexts is a hidden Shared Kernel. Name it, and plan its exit.
+### 4. Escolher o estilo de integração
+Chamada síncrona (API), eventos de domínio assíncronos ou banco compartilhado. Um banco compartilhado entre contextos é um Kernel Compartilhado escondido. Nomeie-o e planeje a saída.
 
-### 5. Flag the problems
-Relationships to fix in the target state: big ball of mud, a shared kernel that keeps growing, a conformist core, cyclic dependencies between contexts.
+### 5. Sinalizar os problemas
+Relações a corrigir no estado alvo: a grande bola de lama, um kernel compartilhado que não para de crescer, um núcleo conformista, dependências cíclicas entre contextos.
 
-## Format
+## Formato
 
 ~~~
-## Contexts
-| Context | Subdomain (core/supporting/generic) | Responsibility | Key terms | Owner (team) |
+## Contextos
+| Contexto | Subdomínio (núcleo/suporte/genérico) | Responsabilidade | Termos-chave | Dono (time) |
 
-## Context map
+## Mapa de contextos
 ```mermaid
 flowchart LR
-  Sales -- "Customer–Supplier (U→D), events" --> Billing
-  Billing -- "ACL" --> LegacyERP
+  Vendas -- "Cliente–Fornecedor (M→J), eventos" --> Faturamento
+  Faturamento -- "ACL" --> ERPLegado
 ```
 
-## Relationships
-| Upstream | Downstream | Pattern | Integration (API/events/DB) | Translation | Notes |
+## Relações
+| Montante | Jusante | Padrão | Integração (API/eventos/BD) | Tradução | Notas |
 
-## Problems and target state
-## Open questions
+## Problemas e estado alvo
+## Perguntas em aberto
 ~~~
 
-## Next
+## Próximo
 
-- `domain-modeling` per context.
-- `ts-module-layout`: one top-level folder (or NestJS module) per context.
-- `api-design`: Open Host Services and published events become contracts.
-- `architecture-decision-record` for relationship choices that are expensive to reverse.
+- `domain-modeling` por contexto.
+- `ts-module-layout`: uma pasta de primeiro nível (ou módulo NestJS) por contexto.
+- `api-design`: Serviços de Host Aberto e eventos publicados viram contratos.
+- `architecture-decision-record` para escolhas de relação caras de reverter.
 
-## Avoid
+## Evite
 
-- One context per entity or per table.
-- Contexts named after technical layers ("Database", "Frontend").
-- Treating contexts as microservices by default.
-- A Shared Kernel that keeps growing.
-- Arrows without a pattern and a direction.
-- Inventing team structures. Ask.
+- Um contexto por entidade ou por tabela.
+- Contextos com nome de camada técnica ("Banco de Dados", "Frontend").
+- Tratar contextos como microsserviços por padrão.
+- Um Kernel Compartilhado que não para de crescer.
+- Setas sem padrão e sem direção.
+- Inventar estruturas de times. Pergunte.

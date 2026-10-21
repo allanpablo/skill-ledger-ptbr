@@ -1,130 +1,130 @@
 ---
 name: product-evaluation
-description: Use when a product idea, startup, app, SaaS or business model needs a critical viability assessment: stress-tests problem, market, scope, competition, go-to-market and unit economics, and returns a GO / WEAK GO / NO-GO verdict with risks and recommendations.
+description: Use quando uma ideia de produto, startup, app, SaaS ou modelo de negócio precisa de uma avaliação crítica de viabilidade: põe à prova problema, mercado, escopo, concorrência, go-to-market e economia unitária, e devolve um veredito GO / WEAK GO / NO-GO com riscos e recomendações.
 ---
 
-# Product Evaluation
+# Avaliação de Produto
 
-Stress-tests a product concept against market reality before anyone spends money building it. Input: a concept (app, SaaS, platform, tool or service) with whatever is known about audience, features, monetization and market. Output: a verdict with the evidence behind it. Not for implementation questions or general business writing.
+Põe um conceito de produto à prova contra a realidade do mercado antes que alguém gaste dinheiro para construí-lo. Entrada: um conceito (app, SaaS, plataforma, ferramenta ou serviço) com o que se sabe sobre público, funcionalidades, monetização e mercado. Saída: um veredito com a evidência por trás dele. Não é para dúvidas de implementação nem para redação de negócios em geral.
 
-The evaluation is not there to encourage. It is there to surface problems while they are still cheap.
+A avaliação não existe para encorajar. Existe para revelar os problemas enquanto ainda são baratos.
 
-## Conventions
+## Convenções
 
-- Terms as pt-br followed by en-us: Proposta de Valor (Value Proposition), Adequação Produto-Mercado (Product-Market Fit), Custo de Aquisição de Cliente (Customer Acquisition Cost, CAC), Valor do Tempo de Vida do Cliente (Customer Lifetime Value, LTV), Custo de Troca (Switching Cost), Partida a Frio (Cold Start), Canal de Aquisição (Acquisition Channel).
-- Every claim carries its nature: **confirmed** (evidence given or found), **assumed** (stated without evidence), **unknown** (nobody knows yet).
-- Name segments concretely: not "SMBs" but "a 3-person agency billing 5+ clients manually with no ops person".
+- Termos em pt-BR seguidos do en-US: Proposta de Valor (Value Proposition), Adequação Produto-Mercado (Product-Market Fit), Custo de Aquisição de Cliente (Customer Acquisition Cost, CAC), Valor do Tempo de Vida do Cliente (Customer Lifetime Value, LTV), Custo de Troca (Switching Cost), Partida a Frio (Cold Start), Canal de Aquisição (Acquisition Channel).
+- Toda afirmação traz sua natureza: **confirmada** (evidência fornecida ou encontrada), **suposta** (afirmada sem evidência), **desconhecida** (ninguém sabe ainda).
+- Nomeie segmentos de forma concreta: não "PMEs", mas "uma agência de 3 pessoas que fatura 5+ clientes à mão, sem ninguém de operações".
 
-## Core principle
+## Princípio central
 
-Skepticism is the default; optimism is earned with evidence. Evaluate the product as described, not the best-case pitch: "it'll go viral" is an unvalidated assumption, not a growth strategy. But false negativity is as harmful as false positivity: if the product is sound, say so clearly.
+O ceticismo é o padrão; o otimismo se conquista com evidência. Avalie o produto como descrito, não o pitch no melhor cenário: "vai viralizar" é uma suposição não validada, não uma estratégia de crescimento. Mas a falsa negatividade é tão prejudicial quanto a falsa positividade: se o produto é sólido, diga isso com clareza.
 
-Be specific. "Could be hard to market" is useless; "acquisition depends on SEO in a space dominated by 10-year-old domains" is useful.
+Seja específico. "Pode ser difícil de vender" é inútil; "a aquisição depende de SEO num espaço dominado por domínios de 10 anos" é útil.
 
-## Process
+## Processo
 
-### 1. Problem and market
-Interrogate the problem before the solution.
-- Real and recurrent, or episodic and niche?
-- Who exactly has it?
-- Current workaround? If it's a spreadsheet, why hasn't anyone built this, or why did existing tools fail?
-- Painkiller (must fix now) or vitamin (nice to have)?
-- Market growing, stable or shrinking, and why? Regulatory, seasonal or structural forces?
+### 1. Problema e mercado
+Interrogue o problema antes da solução.
+- É real e recorrente, ou episódico e de nicho?
+- Quem exatamente o tem?
+- Qual o contorno atual? Se é uma planilha, por que ninguém construiu isso, ou por que as ferramentas existentes falharam?
+- É analgésico (precisa resolver agora) ou vitamina (bom de ter)?
+- O mercado cresce, está estável ou encolhe, e por quê? Há forças regulatórias, sazonais ou estruturais?
 
-### 2. Product and scope
-Judge features against the problem and the real user, not the roadmap.
-- The **core value action**: the one thing a user must be able to do for the product to have delivered value. Is it prioritized?
-- Which features serve it, and which are speculative or overengineered before the core is validated?
-- What critical capability would a user miss immediately?
-- Technical risk surface: external APIs, data quality, infrastructure cost at scale.
-- Is the flow realistic for the actual user: onboarding friction, learning curve, unexpected behavior?
+### 2. Produto e escopo
+Julgue as funcionalidades contra o problema e o usuário real, não contra o roadmap.
+- A **ação de valor central**: a única coisa que o usuário precisa conseguir fazer para o produto ter entregado valor. Ela está priorizada?
+- Quais funcionalidades a servem, e quais são especulativas ou exageradas antes de o núcleo ser validado?
+- Que capacidade crítica um usuário sentiria falta de imediato?
+- Superfície de risco técnico: APIs externas, qualidade dos dados, custo de infraestrutura em escala.
+- O fluxo é realista para o usuário de verdade: atrito de onboarding, curva de aprendizado, comportamento inesperado?
 
-### 3. Competition and positioning
-- Direct and indirect competitors, including manual processes, incumbent tools and adjacent solutions.
-- Structural differentiation (approach, model, execution), not "we do it better".
-- Defensible over 18 months, or copied once a bigger player sees the niche proven?
-- Switching costs created. Without them, retention is a constant fight.
-- Commoditization risk: built on a layer that may become irrelevant (e.g. a thin wrapper on a fast-moving LLM API)?
+### 3. Concorrência e posicionamento
+- Concorrentes diretos e indiretos, incluindo processos manuais, ferramentas estabelecidas e soluções adjacentes.
+- Diferenciação estrutural (abordagem, modelo, execução), não "fazemos melhor".
+- É defensável por 18 meses, ou será copiado assim que um player maior vir o nicho comprovado?
+- Custos de troca criados. Sem eles, a retenção é uma luta constante.
+- Risco de comoditização: está construído sobre uma camada que pode se tornar irrelevante (por exemplo, um invólucro fino sobre uma API de LLM que muda rápido)?
 
-### 4. Go-to-market and distribution
-Distribution failure kills more products than product failure.
-- **Channel zero**: the first 10 customers, acquired how, by whom?
-- Executable by the founders now, or needs resources they don't have?
-- Built-in viral or referral loop, or growth only through paid spend or SEO?
-- Sales cycle: self-serve B2C vs. multi-stakeholder B2B.
-- Gatekeepers: app stores, procurement, legal, IT security reviews.
-- Is the messaging specific enough to resonate with someone?
+### 4. Go-to-market e distribuição
+Falha de distribuição mata mais produtos do que falha de produto.
+- **Canal zero**: os 10 primeiros clientes, conquistados como, por quem?
+- É executável pelos fundadores agora, ou exige recursos que eles não têm?
+- Há um ciclo viral ou de indicação embutido, ou o crescimento vem só de mídia paga ou SEO?
+- Ciclo de venda: autosserviço B2C vs. B2B com várias partes interessadas.
+- Porteiros: lojas de apps, compras, jurídico, revisões de segurança de TI.
+- A mensagem é específica o bastante para ressoar com alguém?
 
-### 5. Monetization and unit economics
-Check that the model is internally consistent, not just plausible.
-- Pricing model aligned with how users perceive value?
-- Willingness-to-pay evidence (benchmarks, analogous products, research), or assumed?
-- CAC:LTV at realistic conversion and churn, not optimistic ones.
-- Cost drivers at scale: compute, support, data licensing, compliance.
-- Path to positive unit economics, and at what scale?
-- What if the main acquisition channel gets 2× more expensive?
+### 5. Monetização e economia unitária
+Verifique se o modelo é internamente consistente, não só plausível.
+- O modelo de preço está alinhado a como os usuários percebem o valor?
+- Há evidência de disposição a pagar (benchmarks, produtos análogos, pesquisa), ou é suposição?
+- CAC:LTV com conversão e churn realistas, não otimistas.
+- Vetores de custo em escala: computação, suporte, licenciamento de dados, compliance.
+- Caminho até a economia unitária positiva, e em que escala?
+- E se o principal canal de aquisição ficar 2× mais caro?
 
-### 6. Cross-cutting stress tests
-Apply to every area above:
-- **Cold start**: does value require critical mass? How is it bootstrapped?
-- **Dependency chains**: which systems, APIs, platforms or regulations must hold? What breaks if they change?
-- **Execution**: buildable by the described team? What is underestimated?
-- **Timing**: too early, right now, or past the peak?
-- **Real use**: what happens when users do the unexpected?
-- **Second-order effects**: does success create new problems (support load, infrastructure cost, regulatory attention)?
+### 6. Testes transversais
+Aplique a todas as áreas acima:
+- **Partida a frio**: o valor exige massa crítica? Como ela é formada?
+- **Cadeias de dependência**: quais sistemas, APIs, plataformas ou regulações precisam se manter? O que quebra se mudarem?
+- **Execução**: o time descrito consegue construir? O que está subestimado?
+- **Momento**: cedo demais, agora, ou já passou do pico?
+- **Uso real**: o que acontece quando os usuários fazem o inesperado?
+- **Efeitos de segunda ordem**: o sucesso cria problemas novos (carga de suporte, custo de infraestrutura, atenção regulatória)?
 
-### 7. Verdict
-- **GO**: the problem is real, a channel to the first customers exists, the economics can close; the remaining risks are known.
-- **WEAK GO**: viable only if specific unknowns are resolved first; name them.
-- **NO-GO**: a structural flaw no reasonable effort fixes.
+### 7. Veredito
+- **GO**: o problema é real, existe um canal até os primeiros clientes, a conta fecha; os riscos restantes são conhecidos.
+- **WEAK GO**: viável só se incógnitas específicas forem resolvidas antes; nomeie-as.
+- **NO-GO**: uma falha estrutural que nenhum esforço razoável corrige.
 
-Name the single most decisive factor.
+Nomeie o único fator mais decisivo.
 
-### 8. Handoff
-Unknowns to investigate → `requirements-elicitation`; scope of a GO → `requirements-gathering`; technical risks → `technical-spike`; personal data → `lgpd-compliance`; verdict for stakeholders → `executive-writing`.
+### 8. Encaminhamento
+Incógnitas a investigar → `requirements-elicitation`; escopo de um GO → `requirements-gathering`; riscos técnicos → `technical-spike`; dados pessoais → `lgpd-compliance`; veredito para as partes interessadas → `executive-writing`.
 
-## Output format
+## Formato de saída
 
 ```
-# Product evaluation: <product>
+# Avaliação de produto: <produto>
 
-## Verdict
-<GO | WEAK GO | NO-GO> — <one paragraph naming the most decisive factor>
+## Veredito
+<GO | WEAK GO | NO-GO> — <um parágrafo nomeando o fator mais decisivo>
 
-## Strengths
-- <specific strength> (or: no clear strength)
+## Pontos fortes
+- <ponto forte específico> (ou: nenhum ponto forte claro)
 
-## Weaknesses
-1. <structural or executional problem, most severe first>
+## Pontos fracos
+1. <problema estrutural ou de execução, do mais grave ao menos grave>
 
-## Risks and unknowns
-- Known: <visible, manageable with effort>
-- Unknown: <blind spots needing discovery before proceeding>
-- External dependencies: <outside the team's control>
+## Riscos e incógnitas
+- Conhecidos: <visíveis, gerenciáveis com esforço>
+- Desconhecidos: <pontos cegos que exigem descoberta antes de seguir>
+- Dependências externas: <fora do controle do time>
 
-## Recommendations
-1. <specific action> — impact: <...> — difficulty/cost: <...>
+## Recomendações
+1. <ação específica> — impacto: <...> — dificuldade/custo: <...>
 
-## Realistic vs. idealized use
-| Designed for | Likely used for | Gap |
+## Uso realista vs. idealizado
+| Projetado para | Provavelmente usado para | Diferença |
 
-## Dependencies and constraints
-- Technical: ...
-- Regulatory: ...
-- Market timing: ...
-- Team: ...
+## Dependências e restrições
+- Técnicas: ...
+- Regulatórias: ...
+- Momento de mercado: ...
+- Time: ...
 - Capital: ...
 
-## Handoff
-- <skill>: <what goes there>
+## Encaminhamento
+- <skill>: <o que vai para lá>
 ```
 
-## Avoid
+## Evite
 
-- Comforting, hedging or filler.
-- Generic feedback that would fit any product.
-- Treating the founder's projections ("viral", "everyone needs this") as evidence.
-- Presenting assumptions as confirmed.
-- Negativity without a structural reason; a sound product gets a clear GO.
-- Recommendations without order, cost or difficulty.
-- Designing the solution: screens, stack, architecture.
+- Consolo, rodeios ou enchimento.
+- Feedback genérico que serviria para qualquer produto.
+- Tratar as projeções do fundador ("viral", "todo mundo precisa disso") como evidência.
+- Apresentar suposições como confirmadas.
+- Negatividade sem razão estrutural; um produto sólido recebe um GO claro.
+- Recomendações sem ordem, custo ou dificuldade.
+- Desenhar a solução: telas, stack, arquitetura.

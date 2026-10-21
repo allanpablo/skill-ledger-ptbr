@@ -1,93 +1,93 @@
 ---
 name: observability
-description: Use when preparing a service or feature for production: derives SLIs and SLOs from non-functional requirements, plans metrics, structured logs and traces, and defines symptom-based alerts with a runbook stub each.
+description: Use quando preparar um serviço ou funcionalidade para produção: deriva SLIs e SLOs dos requisitos não funcionais, planeja métricas, logs estruturados e traces, e define alertas baseados em sintomas, cada um com um esboço de runbook.
 ---
 
-# Observability
+# Observabilidade
 
-A system is observable when you can answer a new question about its behavior in production without shipping new code. The goal is not dashboards: it is knowing users are hurting before they tell you, and finding why fast.
+Um sistema é observável quando você consegue responder a uma pergunta nova sobre o comportamento dele em produção sem publicar código novo. O objetivo não são dashboards: é saber que os usuários estão sofrendo antes que eles avisem, e descobrir o porquê rápido.
 
-The default output is an **observability plan**: SLOs, signals and alerts. Write instrumentation code only when the user asks for it.
+A saída padrão é um **plano de observabilidade**: SLOs, sinais e alertas. Escreva código de instrumentação só quando o usuário pedir.
 
-## Conventions
+## Convenções
 
-- Inputs: measurable `RNF-NN` from `requirements-gathering`; endpoints from `api-design`; personal data classification from `lgpd-compliance`; security events from `threat-modeling`.
-- Follow the codebase: its logging library, metrics backend and tracing setup. Default to [OpenTelemetry](https://opentelemetry.io/) and its semantic conventions when nothing exists.
-- Unknown traffic, targets or on-call arrangements go to **Open questions**. Do not invent SLO targets; derive them or ask.
+- Entradas: `RNF-NN` mensuráveis de `requirements-gathering`; endpoints de `api-design`; classificação de dados pessoais de `lgpd-compliance`; eventos de segurança de `threat-modeling`.
+- Siga o código existente: a biblioteca de log, o backend de métricas e a configuração de tracing. Use [OpenTelemetry](https://opentelemetry.io/) e suas convenções semânticas como padrão quando não houver nada.
+- Tráfego, metas ou escalas de plantão desconhecidos vão para **Perguntas em aberto**. Não invente metas de SLO; derive-as ou pergunte.
 
-## SLIs and SLOs
+## SLIs e SLOs
 
-- An **SLI** measures what the user experiences, as a ratio of good events to valid events: availability (non-5xx responses / all responses), latency (requests under X ms / all requests), freshness, correctness.
-- An **SLO** is the target for an SLI over a window: "99.5% of `POST /orders` under 300 ms over 28 days".
-- Derive each SLO from an `RNF-NN`. When the requirement isn't measurable, send it back to `requirements-gathering`.
-- The **error budget** (100% − SLO) is what alerts and release decisions spend.
-- Few SLOs, on user journeys that matter. Not one per endpoint.
+- Um **SLI** mede o que o usuário experimenta, como a razão entre eventos bons e eventos válidos: disponibilidade (respostas não-5xx / todas as respostas), latência (requisições abaixo de X ms / todas as requisições), atualidade, correção.
+- Um **SLO** é a meta de um SLI numa janela: "99,5% dos `POST /orders` abaixo de 300 ms em 28 dias".
+- Derive cada SLO de um `RNF-NN`. Quando o requisito não for mensurável, devolva-o para `requirements-gathering`.
+- O **orçamento de erro** (100% − SLO) é o que os alertas e as decisões de release consomem.
+- Poucos SLOs, nas jornadas de usuário que importam. Não um por endpoint.
 
-## Metrics
+## Métricas
 
-- **RED** for request-driven services: Rate, Errors, Duration (as a histogram, never an average).
-- **USE** for resources: Utilization, Saturation, Errors (pools, queues, CPU, memory).
-- **Business metrics** that tell whether the feature works: orders created, payments failed.
-- Labels with bounded cardinality only: route template, method, status class. Never user IDs, emails or raw URLs.
+- **RED** para serviços guiados por requisições: Taxa (Rate), Erros, Duração (como histograma, nunca média).
+- **USE** para recursos: Utilização, Saturação, Erros (pools, filas, CPU, memória).
+- **Métricas de negócio** que dizem se a funcionalidade funciona: pedidos criados, pagamentos que falharam.
+- Só labels com cardinalidade limitada: template da rota, método, classe do status. Nunca IDs de usuário, e-mails ou URLs cruas.
 
 ## Logs
 
-- Structured (JSON), one event per line, with `timestamp`, `level`, `message`, `service`, `trace_id`, and the domain identifiers needed to investigate (order ID, not the customer's name).
-- Levels mean something: `error` needs action; `warn` is unexpected but handled; `info` is a business or lifecycle event; `debug` is off in production.
-- **No personal data, secrets or tokens** in logs (per `lgpd-compliance`). When an identifier is needed, use a pseudonymous ID.
-- Log at boundaries and decisions, not on every line. Log each error once, where it is handled.
-- Security events from `threat-modeling` (auth failures, permission denials, rate-limit hits) are logged with the actor and the object.
+- Estruturados (JSON), um evento por linha, com `timestamp`, `level`, `message`, `service`, `trace_id` e os identificadores de domínio necessários para investigar (ID do pedido, não o nome do cliente).
+- Os níveis significam algo: `error` exige ação; `warn` é inesperado mas tratado; `info` é um evento de negócio ou de ciclo de vida; `debug` fica desligado em produção.
+- **Nada de dados pessoais, segredos ou tokens** nos logs (conforme `lgpd-compliance`). Quando for preciso um identificador, use um ID pseudônimo.
+- Registre nas fronteiras e nas decisões, não em toda linha. Registre cada erro uma vez, onde ele é tratado.
+- Os eventos de segurança de `threat-modeling` (falhas de autenticação, permissões negadas, acionamentos do limite de taxa) são registrados com o ator e o objeto.
 
 ## Traces
 
-- Propagate context across every boundary: HTTP, queues, jobs (W3C Trace Context).
-- Spans for incoming requests, outgoing calls, database queries and queue operations, with semantic attributes.
-- Sample by rate, but keep all error and slow traces when the backend supports tail sampling.
+- Propague o contexto em toda fronteira: HTTP, filas, jobs (W3C Trace Context).
+- Spans para requisições de entrada, chamadas de saída, consultas ao banco e operações de fila, com atributos semânticos.
+- Amostre por taxa, mas mantenha todos os traces de erro e os lentos quando o backend suportar amostragem na cauda (tail sampling).
 
-## Alerts
+## Alertas
 
-- Alert on **symptoms** users feel (SLO burn rate), not on causes (CPU at 80%).
-- Use multi-window burn-rate alerts: fast burn pages (e.g. 2% of the budget in 1 h), slow burn opens a ticket (e.g. 10% in 3 days).
-- Every page is actionable, urgent and needs a human. Anything else is a ticket or a dashboard.
-- Every alert links to a runbook stub: what it means, first checks, mitigation, escalation.
+- Alerte sobre **sintomas** que os usuários sentem (taxa de consumo do SLO), não sobre causas (CPU em 80%).
+- Use alertas de taxa de consumo com múltiplas janelas: consumo rápido aciona plantão (por exemplo, 2% do orçamento em 1 h), consumo lento abre um ticket (por exemplo, 10% em 3 dias).
+- Todo acionamento de plantão é acionável, urgente e precisa de um humano. O resto é ticket ou dashboard.
+- Todo alerta aponta para um esboço de runbook: o que significa, primeiras verificações, mitigação, escalonamento.
 
-## Format
+## Formato
 
 ```
 ## SLOs
-| SLO | SLI (good / valid) | Target | Window | From |
+| SLO | SLI (bons / válidos) | Meta | Janela | Origem |
 |---|---|---|---|---|
-| Order creation latency | POST /orders < 300 ms / all POST /orders | 99.5% | 28d | RNF-03 |
+| Latência de criação de pedido | POST /orders < 300 ms / todos os POST /orders | 99,5% | 28d | RNF-03 |
 
-## Metrics
-| Name | Type | Labels | Purpose |
+## Métricas
+| Nome | Tipo | Labels | Finalidade |
 
 ## Logs
-<events per use case: level, message, fields>
+<eventos por caso de uso: nível, mensagem, campos>
 
 ## Traces
-<boundaries instrumented, sampling>
+<fronteiras instrumentadas, amostragem>
 
-## Alerts
-| Alert | Condition | Severity (page/ticket) | Runbook |
+## Alertas
+| Alerta | Condição | Severidade (plantão/ticket) | Runbook |
 
-## Runbook stubs
-### <Alert>
-Meaning: … First checks: … Mitigation: … Escalation: …
+## Esboços de runbook
+### <Alerta>
+Significado: … Primeiras verificações: … Mitigação: … Escalonamento: …
 
-## Open questions
+## Perguntas em aberto
 ```
 
-## Next
+## Próximo
 
-- `testing`: assert that critical business events and errors are logged and metered.
-- `pull-request`: list the new signals and alerts under "What".
+- `testing`: verifique que os eventos de negócio críticos e os erros são registrados e medidos.
+- `pull-request`: liste os sinais e alertas novos em "O quê".
 
-## Avoid
+## Evite
 
-- Alerting on every cause metric.
-- Averages for latency.
-- High-cardinality labels.
-- Personal data, secrets or full request bodies in logs or span attributes.
-- SLOs at 100%, or targets pulled from nowhere.
-- Dashboards nobody looks at instead of alerts that matter.
+- Alertar sobre toda métrica de causa.
+- Médias para latência.
+- Labels de alta cardinalidade.
+- Dados pessoais, segredos ou corpos inteiros de requisição em logs ou atributos de span.
+- SLOs em 100%, ou metas tiradas do nada.
+- Dashboards que ninguém olha em vez de alertas que importam.

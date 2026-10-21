@@ -1,83 +1,83 @@
 ---
 name: ci-pipeline-review
-description: Use when writing or reviewing GitHub Actions workflows: checks triggers, concurrency, caching, matrix, quality gates, secrets and permissions, action pinning, timeouts and cost, and reports findings ranked by severity.
+description: Use quando escrever ou revisar workflows do GitHub Actions: verifica gatilhos, concorrência, cache, matriz, gates de qualidade, segredos e permissões, fixação de actions, timeouts e custo, e reporta os achados ordenados por severidade.
 ---
 
-# CI Pipeline Review
+# Revisão de Pipeline de CI
 
-A pipeline is a gate. It must stop broken or unsafe code reliably, quickly enough that people don't route around it, and without becoming an attack path into the repository or the cloud.
+Um pipeline é um gate. Ele precisa barrar código quebrado ou inseguro de forma confiável, rápido o bastante para as pessoas não o contornarem, e sem virar um caminho de ataque para o repositório ou a nuvem.
 
-The default output is a **findings table**. Edit workflow files only when the user asks for it.
+A saída padrão é uma **tabela de achados**. Edite arquivos de workflow só quando o usuário pedir.
 
-## Conventions
+## Convenções
 
-- Scope: `.github/workflows/*.yml`, composite actions in `.github/actions/`, and the repo settings the user can share (branch protection, required checks, environments).
-- Inputs: the commands the project actually uses (package scripts, Makefile) and the testing split from `testing` (fast suite vs integration).
-- Existing structure wins unless it causes a finding.
-- Every finding cites `file:line` and a reason.
+- Escopo: `.github/workflows/*.yml`, actions compostas em `.github/actions/` e as configurações do repositório que o usuário puder compartilhar (proteção de branch, checks obrigatórios, ambientes).
+- Entradas: os comandos que o projeto de fato usa (scripts do package.json, Makefile) e a divisão de testes de `testing` (suíte rápida vs. integração).
+- A estrutura existente prevalece, a menos que cause um achado.
+- Todo achado cita `arquivo:linha` e um motivo.
 
 ## Checklist
 
-**Triggers and concurrency**
-- `pull_request` for checks; `push` on the default branch for builds and deploys. Path filters only when they can't skip required checks.
-- `concurrency: { group: ${{ github.workflow }}-${{ github.ref }}, cancel-in-progress: true }` for PR workflows; never cancel deploys mid-run.
-- Scheduled and manual (`workflow_dispatch`) triggers have a purpose.
+**Gatilhos e concorrência**
+- `pull_request` para os checks; `push` no branch padrão para builds e deploys. Filtros de caminho só quando não puderem pular checks obrigatórios.
+- `concurrency: { group: ${{ github.workflow }}-${{ github.ref }}, cancel-in-progress: true }` em workflows de PR; nunca cancele deploys no meio.
+- Gatilhos agendados e manuais (`workflow_dispatch`) têm um propósito.
 
-**Speed and caching**
-- Dependency cache keyed on lockfiles (`actions/setup-node` with `cache: npm|pnpm|yarn`, installs with `npm ci` / `pnpm install --frozen-lockfile`).
-- Build/test cache where the tool supports it. Docker layer cache (`cache-from`/`cache-to: type=gha`).
-- Independent jobs run in parallel; `needs:` only for real dependencies.
-- Matrix only where it pays (Node versions in `engines`, or OSes the project actually ships). `fail-fast` stated deliberately.
-- `timeout-minutes` on every job.
+**Velocidade e cache**
+- Cache de dependências pela chave dos lockfiles (`actions/setup-node` com `cache: npm|pnpm|yarn`, instalação com `npm ci` / `pnpm install --frozen-lockfile`).
+- Cache de build/teste onde a ferramenta suporta. Cache de camadas Docker (`cache-from`/`cache-to: type=gha`).
+- Jobs independentes rodam em paralelo; `needs:` só para dependências reais.
+- Matriz só onde compensa (versões de Node do `engines`, ou sistemas operacionais que o projeto de fato distribui). `fail-fast` declarado de propósito.
+- `timeout-minutes` em todo job.
 
 **Gates**
-- Order: format/lint → type check (`tsc --noEmit`) → unit tests → build → integration tests → deploy.
-- The same commands developers run locally (`make test`), not a separate script that drifts.
-- Required status checks on the default branch match the job names. A renamed job silently drops its gate.
-- Deploys go through `environment:` with protection rules; production needs approval or a release tag.
+- Ordem: formatação/lint → checagem de tipos (`tsc --noEmit`) → testes unitários → build → testes de integração → deploy.
+- Os mesmos comandos que os desenvolvedores rodam localmente (`npm test`), não um script separado que se desvia.
+- Os status checks obrigatórios no branch padrão batem com os nomes dos jobs. Um job renomeado derruba seu gate em silêncio.
+- Deploys passam por `environment:` com regras de proteção; produção exige aprovação ou uma tag de release.
 
-**Security**
-- Top-level `permissions: contents: read`; widen per job only as needed.
-- OIDC (`id-token: write`) to cloud providers instead of long-lived keys in secrets.
-- `pull_request_target` and `workflow_run` never check out and run untrusted PR code with secrets.
-- No `${{ github.event.* }}` interpolated directly into `run:` scripts (script injection). Pass through `env:`.
-- Third-party actions pinned to a full commit SHA, with the version in a comment. Dependabot or Renovate updates them.
-- Secrets never echoed; masked values not transformed into unmasked ones.
+**Segurança**
+- `permissions: contents: read` no topo; amplie por job só o necessário.
+- OIDC (`id-token: write`) para provedores de nuvem em vez de chaves de longa duração nos segredos.
+- `pull_request_target` e `workflow_run` nunca fazem checkout e rodam código não confiável de PR com segredos.
+- Nada de `${{ github.event.* }}` interpolado direto em scripts `run:` (injeção de script). Passe por `env:`.
+- Actions de terceiros fixadas num SHA de commit completo, com a versão num comentário. Dependabot ou Renovate as atualizam.
+- Segredos nunca impressos; valores mascarados não transformados em não mascarados.
 
-**Reliability and cost**
-- Flaky tests quarantined with an issue, not retried silently.
-- Artifacts with `retention-days`; no large artifacts on every PR.
-- Runner size fits the job.
+**Confiabilidade e custo**
+- Testes instáveis em quarentena com uma issue, não repetidos em silêncio.
+- Artefatos com `retention-days`; nada de artefatos grandes em todo PR.
+- Tamanho do runner adequado ao job.
 
-## Severity
+## Severidade
 
-Blocker (security hole, gate that doesn't gate) · Major (slow or flaky enough to be bypassed, missing timeout) · Minor (cost, clarity) · Nit.
+Bloqueador (brecha de segurança, gate que não barra) · Maior (lento ou instável o bastante para ser contornado, timeout ausente) · Menor (custo, clareza) · Detalhe.
 
-## Format
+## Formato
 
 ```
-## Summary
-<pipeline shape, total duration if known, blockers count>
+## Resumo
+<forma do pipeline, duração total se conhecida, quantidade de bloqueadores>
 
-## Findings
-| # | File:line | Category | Severity | Issue | Fix |
+## Achados
+| # | Arquivo:linha | Categoria | Severidade | Problema | Correção |
 |---|---|---|---|---|---|
 
-## Suggested changes
-<YAML snippets, only on request>
+## Mudanças sugeridas
+<trechos de YAML, só a pedido>
 ```
 
-## Next
+## Próximo
 
-- `commit-message`: `ci:` commits for the fixes.
-- `release-checklist` relies on the gates being real.
-- `docker-compose-review` when CI builds or runs containers.
+- `commit-message`: commits `ci:` para as correções.
+- `release-checklist` depende de os gates serem reais.
+- `docker-compose-review` quando o CI constrói ou executa containers.
 
-## Avoid
+## Evite
 
-- Actions pinned to `@main` or a mutable tag.
-- `permissions: write-all` or no `permissions` block.
-- `continue-on-error: true` on required steps.
-- Separate CI-only scripts that diverge from local commands.
-- Recommending a matrix "for completeness".
-- Rewriting the whole pipeline when a few findings fix it.
+- Actions fixadas em `@main` ou numa tag mutável.
+- `permissions: write-all` ou nenhum bloco `permissions`.
+- `continue-on-error: true` em passos obrigatórios.
+- Scripts só de CI que divergem dos comandos locais.
+- Recomendar uma matriz "por completude".
+- Reescrever o pipeline inteiro quando alguns achados resolvem.

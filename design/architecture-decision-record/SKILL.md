@@ -1,84 +1,84 @@
 ---
 name: architecture-decision-record
-description: Use when a technical decision needs to be recorded or revisited: writes a short Architecture Decision Record with context, decision, alternatives, consequences and reversibility.
+description: Use quando uma decisão técnica precisa ser registrada ou revisitada: escreve um Registro de Decisão de Arquitetura curto, com contexto, decisão, alternativas, consequências e reversibilidade.
 ---
 
-# Architecture Decision Record (ADR)
+# Registro de Decisão de Arquitetura (ADR)
 
-Records a significant technical decision and, above all, **why** it was made, so that anyone (including the author months later) can understand it without reconstructing the discussion.
+Registra uma decisão técnica relevante e, acima de tudo, **por que** ela foi tomada, para que qualquer pessoa (inclusive o autor, meses depois) consiga entendê-la sem reconstruir a discussão.
 
-An ADR is short. If it needs more than one page, it is probably more than one decision.
+Um ADR é curto. Se precisa de mais de uma página, provavelmente é mais de uma decisão.
 
-## When to write one
+## Quando escrever
 
-Write an ADR when the decision is:
-- expensive to reverse (database, language, framework, deployment model, data model boundaries);
-- affecting more than one module, context or team;
-- non-obvious, so that someone will later ask "why did we do it this way?";
-- the outcome of a proof of concept (spike).
+Escreva um ADR quando a decisão:
+- for cara de reverter (banco de dados, linguagem, framework, modelo de implantação, fronteiras do modelo de dados);
+- afetar mais de um módulo, contexto ou time;
+- não for óbvia, a ponto de alguém depois perguntar "por que fizemos assim?";
+- for o resultado de uma prova de conceito (spike).
 
-Do not write ADRs for routine choices that any team member would make the same way.
+Não escreva ADRs para escolhas rotineiras que qualquer pessoa do time faria do mesmo jeito.
 
-## Rules
+## Regras
 
-- **One decision per ADR.**
-- **Immutable once accepted.** Do not edit the decision; write a new ADR that supersedes it and update the old one's status only.
-- **Written in the repository**, next to the code: `docs/adr/NNNN-short-slug.md`, numbered sequentially, never renumbered.
-- **Context states forces, not opinions**: requirements, constraints, deadlines, team skills, evidence from spikes or production.
-- **Alternatives are real.** Each one gets the reason it lost. A decision with no alternatives considered is an announcement, not a decision.
-- **Consequences include the bad ones.** Every decision has costs; naming them is what makes the record trustworthy.
-- **State reversibility and a review trigger**: what would make this decision worth revisiting.
-- If a fact is unknown, write it as an assumption. Do not invent evidence.
+- **Uma decisão por ADR.**
+- **Imutável depois de aceito.** Não edite a decisão; escreva um ADR novo que o substitua e atualize só o status do antigo.
+- **Escrito no repositório**, junto ao código, numerado em sequência e nunca renumerado. Use a pasta que o projeto já usa (`docs/adr/NNNN-slug-curto.md` quando não houver uma).
+- **O contexto enuncia forças, não opiniões**: requisitos, restrições, prazos, habilidades do time, evidência de spikes ou de produção.
+- **As alternativas são reais.** Cada uma traz o motivo de ter perdido. Uma decisão sem alternativas consideradas é um anúncio, não uma decisão.
+- **As consequências incluem as ruins.** Toda decisão tem custos; nomeá-los é o que torna o registro confiável.
+- **Declare a reversibilidade e um gatilho de revisão**: o que faria valer a pena revisitar esta decisão.
+- Se um fato é desconhecido, escreva-o como suposição. Não invente evidência.
 
-## Statuses
+## Status
 
 `Proposed` → `Accepted` → (`Deprecated` | `Superseded by NNNN`)
 
-`Rejected` is valid too: recording a decision not to do something prevents the same discussion from restarting.
+`Rejected` também é válido: registrar a decisão de não fazer algo impede que a mesma discussão recomece.
 
-## Template
+## Modelo
 
 ```
-# NNNN. <Decision as a short imperative phrase>
+# NNNN. <Decisão como uma frase curta no imperativo>
 
 - Status: <Proposed | Accepted | Rejected | Deprecated | Superseded by NNNN>
-- Date: <YYYY-MM-DD>
-- Deciders: <names or roles>
-- Related: <ADRs, spikes, issues>
+- Data: <AAAA-MM-DD>
+- Decisores: <nomes ou papéis>
+- Relacionados: <ADRs, spikes, issues>
 
-## Context
-<The problem and the forces at play. Constraints, requirements, evidence. No solution yet.>
+## Contexto
+<O problema e as forças em jogo. Restrições, requisitos, evidência. Ainda sem solução.>
 
-## Decision
-<What was decided, stated directly. "We will ...">
+## Decisão
+<O que foi decidido, de forma direta. "Vamos ...">
 
-## Alternatives considered
-- <Alternative> — <why it was not chosen>
+## Alternativas consideradas
+- <Alternativa> — <por que não foi escolhida>
 
-## Consequences
-- Positive: <...>
-- Negative: <...>
-- Neutral / follow-ups: <work this creates, risks to watch>
+## Consequências
+- Positivas: <...>
+- Negativas: <...>
+- Neutras / desdobramentos: <trabalho que isso cria, riscos a acompanhar>
 
-## Reversibility
-<Cheap | Costly | One-way>. <What reverting would involve.>
+## Reversibilidade
+<Barata | Custosa | Sem volta>. <O que reverter envolveria.>
 
-## Review trigger
-<Condition that should prompt revisiting this decision, e.g., volume above X, team growth, a dependency reaching end of life.>
+## Gatilho de revisão
+<Condição que deve levar a revisitar esta decisão, por exemplo volume acima de X, crescimento do time, uma dependência chegando ao fim do suporte.>
 ```
 
-## Process
+## Processo
 
-1. Confirm the decision is ADR-worthy (see "When to write one").
-2. Gather context from the conversation, the code and any spike results. List missing facts as assumptions.
-3. Write the decision in one or two sentences before anything else; if it cannot be stated that briefly, split it.
-4. Fill in alternatives and consequences, then reversibility and review trigger.
-5. If it replaces an earlier ADR, mark the old one as `Superseded by NNNN`.
+1. Confirme que a decisão merece um ADR (veja "Quando escrever").
+2. Reúna o contexto da conversa, do código e de resultados de spikes. Liste os fatos faltantes como suposições.
+3. Escreva a decisão em uma ou duas frases antes de qualquer outra coisa; se não couber nisso, divida.
+4. Preencha alternativas e consequências, depois reversibilidade e gatilho de revisão.
+5. Se ele substitui um ADR anterior, marque o antigo como `Superseded by NNNN`.
 
-## Avoid
+## Evite
 
-- Writing the ADR as a design document or tutorial.
-- Context that argues for the decision instead of describing the situation.
-- Hiding negative consequences.
-- Editing an accepted ADR to change its decision.
-- Recording decisions nobody will ever question.
+- Escrever o ADR como documento de design ou tutorial.
+- Um contexto que defende a decisão em vez de descrever a situação.
+- Esconder consequências negativas.
+- Editar um ADR aceito para mudar a decisão.
+- Registrar decisões que ninguém nunca vai questionar.

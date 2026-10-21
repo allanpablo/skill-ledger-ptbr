@@ -1,101 +1,101 @@
 ---
 name: ts-async-patterns
-description: Use when TypeScript or JavaScript code needs concurrency or has async bugs (Node services, workers, scripts): decides whether concurrency is needed, then guides promise ownership, AbortSignal cancellation and timeouts, bounded concurrency, stream backpressure, worker threads for CPU work and graceful shutdown, with a leak checklist.
+description: Use quando código TypeScript ou JavaScript precisa de concorrência ou tem bugs assíncronos (serviços Node, workers, scripts): decide se a concorrência é necessária e então orienta a posse das promises, cancelamento e timeouts com AbortSignal, concorrência limitada, backpressure de streams, worker threads para trabalho de CPU e desligamento limpo, com um checklist de vazamentos.
 ---
 
-# TypeScript Async Patterns
+# Padrões Assíncronos em TypeScript
 
-Node runs your code on one thread and does I/O concurrently. That makes concurrency easy to start and easy to get wrong: a `Promise.all` over ten thousand items opens ten thousand connections, a forgotten promise rejects with nobody listening, and a `setInterval` keeps the process alive after shutdown. Every async operation needs an owner who awaits it and a way to stop it.
+O Node roda seu código numa thread só e faz I/O de forma concorrente. Isso torna a concorrência fácil de começar e fácil de errar: um `Promise.all` sobre dez mil itens abre dez mil conexões, uma promise esquecida rejeita sem ninguém ouvindo, e um `setInterval` mantém o processo vivo depois do desligamento. Toda operação assíncrona precisa de um dono que a aguarde e de uma forma de pará-la.
 
-The default output is a **pattern choice with its rationale and a checklist**. Write code only when the user asks for it.
+A saída padrão é uma **escolha de padrão com a justificativa e um checklist**. Escreva código só quando o usuário pedir.
 
-## Conventions
+## Convenções
 
-- Inputs: throughput and latency targets from `requirements-gathering` / `observability`, rate limits of downstream services, the existing code.
-- Existing patterns in the codebase win. Platform APIs first (`AbortController`, `node:stream/promises`, `node:timers/promises`, `node:worker_threads`), then small focused libraries (`p-limit`, `p-map`, `piscina`) when the project allows dependencies.
-- Floating promises are caught by the linter (`@typescript-eslint/no-floating-promises` or oxlint `typescript/no-floating-promises`); see `ts-code-review`.
+- Entradas: metas de vazão e latência de `requirements-gathering` / `observability`, limites de taxa dos serviços a jusante, o código existente.
+- Os padrões já existentes no código prevalecem. APIs da plataforma primeiro (`AbortController`, `node:stream/promises`, `node:timers/promises`, `node:worker_threads`), depois bibliotecas pequenas e focadas (`p-limit`, `p-map`, `piscina`) quando o projeto permite dependências.
+- Promises soltas são pegas pelo linter (`@typescript-eslint/no-floating-promises` ou o `typescript/no-floating-promises` do oxlint); veja `ts-code-review`.
 
-## Decide first
+## Decida primeiro
 
-Concurrency is justified when work is **independent** and I/O-bound (calls, queries, files). CPU-bound work does not get faster with more promises: it blocks the event loop and needs worker threads or another process. "Make it faster" without a measurement is not a reason. Sequential `for … of` with `await` is the default.
+A concorrência se justifica quando o trabalho é **independente** e limitado por I/O (chamadas, consultas, arquivos). Trabalho limitado por CPU não fica mais rápido com mais promises: ele bloqueia o event loop e precisa de worker threads ou de outro processo. "Deixar mais rápido" sem uma medição não é motivo. `for … of` sequencial com `await` é o padrão.
 
-## Rules
+## Regras
 
-- **Ownership**: the function that starts async work awaits it or hands it to someone who does. No fire-and-forget in request paths. A deliberate background task goes through a queue or a supervisor that logs and retries.
-- **Cancellation**: every long or outgoing operation accepts an `AbortSignal` and passes it down (`fetch(url, { signal })`, database drivers, `setTimeout` from `node:timers/promises`). Combine signals with `AbortSignal.any([parent, AbortSignal.timeout(ms)])`.
-- **Deadlines**: every outgoing call has a timeout derived from the caller's budget. `fetch` has no default timeout.
-- **Bounded concurrency**: never `Promise.all(items.map(fn))` over unbounded input. Use a limit (`p-limit`, `p-map` with `concurrency`, or a small worker pool).
-- **Errors**: every promise has a handler. Choose deliberately between `Promise.all` (fail fast; the others keep running unless you abort them) and `Promise.allSettled` (collect every outcome). An unhandled rejection crashes a Node process by default; that is correct, so don't silence it globally.
-- **Shared state**: the event loop makes single statements atomic, not sequences across `await`. A read-modify-write that spans an `await` needs a lock, a queue or a transaction.
-- **Resources**: release in `finally` or with `await using` (explicit resource management) for connections, file handles and locks. Remove listeners and clear timers you created.
-- **Never block the loop**: no synchronous crypto, compression, big `JSON.parse` or `*Sync` file APIs in request paths.
+- **Posse**: a função que inicia o trabalho assíncrono o aguarda ou o entrega a alguém que aguarda. Nada de "dispara e esquece" em caminhos de requisição. Uma tarefa de fundo deliberada passa por uma fila ou por um supervisor que registra e tenta de novo.
+- **Cancelamento**: toda operação longa ou de saída aceita um `AbortSignal` e o repassa (`fetch(url, { signal })`, drivers de banco, `setTimeout` de `node:timers/promises`). Combine sinais com `AbortSignal.any([pai, AbortSignal.timeout(ms)])`.
+- **Prazos**: toda chamada de saída tem um timeout derivado do orçamento de quem chama. `fetch` não tem timeout padrão.
+- **Concorrência limitada**: nunca `Promise.all(items.map(fn))` sobre uma entrada sem limite. Use um limite (`p-limit`, `p-map` com `concurrency`, ou um pequeno pool de workers).
+- **Erros**: toda promise tem um tratamento. Escolha de propósito entre `Promise.all` (falha rápido; as outras continuam rodando, a menos que você as aborte) e `Promise.allSettled` (coleta todos os resultados). Uma rejeição sem tratamento derruba o processo Node por padrão; isso está certo, então não a silencie globalmente.
+- **Estado compartilhado**: o event loop torna atômicas as instruções isoladas, não as sequências que atravessam um `await`. Um ler-alterar-escrever que atravessa um `await` precisa de um lock, uma fila ou uma transação.
+- **Recursos**: libere em `finally` ou com `await using` (gerenciamento explícito de recursos) para conexões, handles de arquivo e locks. Remova os listeners e limpe os timers que você criou.
+- **Nunca bloqueie o loop**: nada de criptografia ou compressão síncrona, `JSON.parse` grande ou APIs de arquivo `*Sync` em caminhos de requisição.
 
-## Patterns
+## Padrões
 
-| Need | Pattern |
+| Necessidade | Padrão |
 |---|---|
-| Run N independent tasks, fail fast on first error | `Promise.all` with a limit, plus an `AbortController` aborted on the first failure |
-| Run N tasks, report every outcome | `Promise.allSettled` with a limit; map results by index |
-| Process a stream of jobs with fixed parallelism | Bounded worker pool (`p-limit` / `p-map`) or a queue with N consumers |
-| Transform data in stages | `node:stream` + `pipeline()` from `node:stream/promises`, or async generators consumed with `for await` |
-| Call many backends, merge results | Fan-out with a limit and per-call `AbortSignal.timeout`; collect into an array indexed by position |
-| CPU-bound work | `worker_threads` (a pool such as `piscina`), never on the main thread |
-| Rate-limit calls to a dependency | Token bucket or the provider's limiter; honor `Retry-After` |
-| Avoid duplicate concurrent work | Memoize the in-flight promise by key (single-flight) and clear it on settle |
-| Retry a transient failure | Exponential backoff with jitter and a max attempt count, only for idempotent operations |
+| Rodar N tarefas independentes, falhar rápido no primeiro erro | `Promise.all` com limite, mais um `AbortController` abortado na primeira falha |
+| Rodar N tarefas e reportar todos os resultados | `Promise.allSettled` com limite; mapeie os resultados por índice |
+| Processar um fluxo de jobs com paralelismo fixo | Pool de workers limitado (`p-limit` / `p-map`) ou uma fila com N consumidores |
+| Transformar dados em etapas | `node:stream` + `pipeline()` de `node:stream/promises`, ou geradores assíncronos consumidos com `for await` |
+| Chamar vários backends e juntar os resultados | Fan-out com limite e `AbortSignal.timeout` por chamada; colete num array indexado pela posição |
+| Trabalho limitado por CPU | `worker_threads` (um pool como `piscina`), nunca na thread principal |
+| Limitar a taxa de chamadas a uma dependência | Token bucket ou o limitador do provedor; respeite `Retry-After` |
+| Evitar trabalho concorrente duplicado | Memorize a promise em andamento por chave (single-flight) e limpe-a ao concluir |
+| Tentar de novo uma falha transitória | Backoff exponencial com jitter e um número máximo de tentativas, só para operações idempotentes |
 
 ## Backpressure
 
-When producers outpace consumers, choose deliberately:
+Quando os produtores são mais rápidos que os consumidores, escolha de propósito:
 
-- **Block**: respect `write()` returning `false` and wait for `'drain'`, or use `pipeline()` which does it for you. Default for internal pipelines.
-- **Reject**: return `429`/`503` when the queue is full. For request-driven services.
-- **Drop or sample**: for telemetry-like data where loss is acceptable. Count drops as a metric.
+- **Bloquear**: respeite o `write()` devolvendo `false` e espere o `'drain'`, ou use `pipeline()`, que faz isso por você. Padrão para pipelines internos.
+- **Rejeitar**: devolva `429`/`503` quando a fila estiver cheia. Para serviços guiados por requisições.
+- **Descartar ou amostrar**: para dados do tipo telemetria, em que a perda é aceitável. Conte os descartes como métrica.
 
-Never an unbounded array used as a queue: it turns overload into heap exhaustion.
+Nunca use um array sem limite como fila: ele transforma sobrecarga em estouro de heap.
 
-## Graceful shutdown
+## Desligamento limpo
 
-On `SIGTERM`/`SIGINT`: stop accepting work (`server.close()`, then `server.closeIdleConnections()`), abort the root `AbortController`, wait for in-flight work with a deadline, flush and close resources (database pool, queue consumers, telemetry), then exit. Register the handlers once, in the composition root. Frameworks provide hooks for this (`app.enableShutdownHooks()` in NestJS, `onClose` in Fastify).
-
-## Checklist
-
-- [ ] Every promise is awaited, returned, or explicitly owned by a supervisor.
-- [ ] Every long or outgoing operation receives an `AbortSignal` and has a timeout.
-- [ ] Concurrency over collections is bounded.
-- [ ] Fail-fast groups abort the remaining work on the first error.
-- [ ] No read-modify-write of shared state across an `await` without a lock or transaction.
-- [ ] No CPU-heavy or `*Sync` work on the event loop in request paths.
-- [ ] Listeners, intervals and timers created are removed on shutdown.
-- [ ] Shutdown drains in-flight work within a deadline.
-- [ ] Tests use fake timers (`vi.useFakeTimers()`, `mock.timers` in `node:test`) or injected clocks instead of real waits.
-
-## Format
-
-```
-## Problem
-<workload, input size, targets, I/O- or CPU-bound>
-
-## Decision
-<sequential | pattern>, because <reason>. Limit: <n>, from <measurement or downstream limit>.
-Cancellation/timeouts: <signals and budgets>. Backpressure: <block | reject | drop>. Shutdown: <sequence>.
+Em `SIGTERM`/`SIGINT`: pare de aceitar trabalho (`server.close()`, depois `server.closeIdleConnections()`), aborte o `AbortController` raiz, espere o trabalho em andamento com um prazo, descarregue e feche os recursos (pool do banco, consumidores de fila, telemetria) e então saia. Registre os handlers uma vez, na raiz de composição. Os frameworks oferecem ganchos para isso (`app.enableShutdownHooks()` no NestJS, `onClose` no Fastify).
 
 ## Checklist
-<items with ✅/❌ for existing code>
+
+- [ ] Toda promise é aguardada, devolvida ou explicitamente possuída por um supervisor.
+- [ ] Toda operação longa ou de saída recebe um `AbortSignal` e tem timeout.
+- [ ] A concorrência sobre coleções é limitada.
+- [ ] Grupos que falham rápido abortam o trabalho restante no primeiro erro.
+- [ ] Nenhum ler-alterar-escrever de estado compartilhado atravessa um `await` sem lock ou transação.
+- [ ] Nenhum trabalho pesado de CPU ou `*Sync` no event loop em caminhos de requisição.
+- [ ] Listeners, intervals e timers criados são removidos no desligamento.
+- [ ] O desligamento escoa o trabalho em andamento dentro de um prazo.
+- [ ] Os testes usam timers falsos (`vi.useFakeTimers()`, `mock.timers` no `node:test`) ou relógios injetados em vez de esperas reais.
+
+## Formato
+
+```
+## Problema
+<carga, tamanho da entrada, metas, limitado por I/O ou por CPU>
+
+## Decisão
+<sequencial | padrão>, porque <motivo>. Limite: <n>, a partir de <medição ou limite a jusante>.
+Cancelamento/timeouts: <sinais e orçamentos>. Backpressure: <bloquear | rejeitar | descartar>. Desligamento: <sequência>.
+
+## Checklist
+<itens com ✅/❌ para o código existente>
 ```
 
-## Next
+## Próximo
 
-- `ts-testing` for fake-timer and abort-path tests.
-- `ts-code-review` checks the checklist on the implementation.
-- `observability`: event-loop lag, queue depth, in-flight count and drops as metrics.
+- `ts-testing` para testes com timers falsos e de caminhos de aborto.
+- `ts-code-review` verifica o checklist na implementação.
+- `observability`: atraso do event loop, profundidade da fila, quantidade em andamento e descartes como métricas.
 
-## Avoid
+## Evite
 
-- `Promise.all` over unbounded input.
-- `async` callbacks passed to `forEach` (nothing awaits them).
-- Promises started and never awaited in request paths.
-- `setTimeout`-based sleeps for synchronization.
-- Swallowing errors with `.catch(() => {})`, or a global `unhandledRejection` handler that only logs.
-- CPU-bound work on the main thread.
-- Adding concurrency without a measurement that it helps.
+- `Promise.all` sobre entrada sem limite.
+- Callbacks `async` passados ao `forEach` (ninguém os aguarda).
+- Promises iniciadas e nunca aguardadas em caminhos de requisição.
+- Esperas baseadas em `setTimeout` para sincronização.
+- Engolir erros com `.catch(() => {})`, ou um handler global de `unhandledRejection` que só registra.
+- Trabalho limitado por CPU na thread principal.
+- Adicionar concorrência sem uma medição mostrando que ajuda.

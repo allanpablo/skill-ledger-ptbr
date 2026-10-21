@@ -1,117 +1,117 @@
 ---
 name: ts-code-review
-description: Use when reviewing TypeScript or JavaScript code or a TS/JS diff: runs the type checker, linter and tests, then checks type safety, error handling, async correctness and leaks, module coupling, input validation at the boundaries, resource handling and tests, and reports findings ranked by severity.
+description: Use quando revisar código TypeScript ou JavaScript, ou um diff de TS/JS: roda a checagem de tipos, o linter e os testes, depois verifica segurança de tipos, tratamento de erros, correção assíncrona e vazamentos, acoplamento entre módulos, validação de entrada nas fronteiras, uso de recursos e testes, e reporta os achados ordenados por severidade.
 ---
 
-# TypeScript Code Review
+# Revisão de Código TypeScript
 
-Looks for what makes TypeScript code wrong, fragile or hard to change, in that order. Style that the formatter and linter already enforce is not a review topic. Types are evidence of shape, not of correctness: a green `tsc` with `any` and `as` everywhere proves little.
+Procura o que torna o código TypeScript errado, frágil ou difícil de mudar, nesta ordem. O estilo que o formatador e o linter já garantem não é assunto de revisão. Tipos são evidência de forma, não de correção: um `tsc` verde com `any` e `as` por toda parte prova pouco.
 
-The default output is a **findings table**. Edit code only when the user asks for it.
+A saída padrão é uma **tabela de achados**. Edite o código só quando o usuário pedir.
 
-## Conventions
+## Convenções
 
-- Scope: the diff against the base branch (`git diff <base>...HEAD -- '*.ts' '*.tsx' '*.js' '*.mjs'`) or the modules the user names. Read enough surrounding code to judge, but review only the scope.
-- References: `ts-module-layout` (dependency rules), `ts-async-patterns` (checklist), `ts-testing` (test idioms), `domain-modeling` (invariants).
-- Codebase conventions win over general advice, unless they cause a bug.
-- Every finding cites `file:line` and explains **why** it matters. No finding without a concrete reason.
+- Escopo: o diff contra o branch base (`git diff <base>...HEAD -- '*.ts' '*.tsx' '*.js' '*.mjs'`) ou os módulos que o usuário nomear. Leia o código ao redor o suficiente para julgar, mas revise só o escopo.
+- Referências: `ts-module-layout` (regras de dependência), `ts-async-patterns` (checklist), `ts-testing` (idiomas de teste), `domain-modeling` (invariantes).
+- As convenções do código prevalecem sobre conselhos gerais, a menos que causem um bug.
+- Todo achado cita `arquivo:linha` e explica **por que** importa. Nenhum achado sem um motivo concreto.
 
-## Run first
+## Rode primeiro
 
-When the toolchain is available, with the project's own scripts:
+Quando o toolchain estiver disponível, com os próprios scripts do projeto:
 
-1. Type check: `tsc --noEmit` (or `tsc -b`). Note the `strict` flags in `tsconfig.json`; `strict: false` is itself a finding on new code.
-2. Lint: the project's linter (`eslint` with `typescript-eslint` type-aware rules, `oxlint --type-aware`, or `biome check`).
-3. Tests on the touched modules, and the build if the change touches config or exports.
-4. When relevant: `npx madge --circular` (new cycles), `npx knip` (new unused exports or dependencies), `npm audit`/`osv-scanner` for new dependencies.
+1. Checagem de tipos: `tsc --noEmit` (ou `tsc -b`). Observe as flags `strict` do `tsconfig.json`; `strict: false` em código novo já é um achado.
+2. Lint: o linter do projeto (`eslint` com as regras type-aware do `typescript-eslint`, `oxlint --type-aware` ou `biome check`).
+3. Testes dos módulos afetados, e o build se a mudança mexer em configuração ou nos exports.
+4. Quando fizer sentido: `npx madge --circular` (ciclos novos), `npx knip` (exports ou dependências novas sem uso), `npm audit`/`osv-scanner` para dependências novas.
 
-Report their failures as findings. Don't repeat what they already say in your own words.
+Reporte as falhas deles como achados. Não repita com suas palavras o que eles já dizem.
 
 ## Checklist
 
-**Type safety**
-- `any` (explicit or implicit) where a real type or `unknown` + narrowing works.
-- `as` casts that assert instead of check, especially on external data; double casts (`as unknown as T`).
-- Non-null assertions (`!`) without a reason the value can't be null.
-- `@ts-ignore` instead of `@ts-expect-error` with an explanation; suppressions hiding a real error.
-- Exhaustiveness: `switch` over a union without a `never` check in `default`.
-- Index access on arrays and records treated as always defined (with `noUncheckedIndexedAccess` off).
+**Segurança de tipos**
+- `any` (explícito ou implícito) onde um tipo real ou `unknown` + estreitamento funcionaria.
+- Casts com `as` que afirmam em vez de verificar, principalmente sobre dados externos; casts duplos (`as unknown as T`).
+- Asserções de não nulo (`!`) sem um motivo para o valor não poder ser nulo.
+- `@ts-ignore` em vez de `@ts-expect-error` com explicação; supressões escondendo um erro real.
+- Exaustividade: `switch` sobre uma união sem a checagem `never` no `default`.
+- Acesso por índice em arrays e records tratado como sempre definido (com `noUncheckedIndexedAccess` desligado).
 
-**Boundaries and validation**
-- External input (HTTP bodies, query params, env vars, queue messages, `JSON.parse`, third-party responses) validated at the boundary with a schema (`zod`, `valibot`, class-validator in Nest), not trusted via a type annotation.
-- Invariants that can be bypassed: public mutable fields on an aggregate, constructors or factories that skip validation, objects returned by reference and mutated by callers.
-- Money as floating point; dates handled without an explicit timezone; IDs compared across types.
+**Fronteiras e validação**
+- Entrada externa (corpos HTTP, query params, variáveis de ambiente, mensagens de fila, `JSON.parse`, respostas de terceiros) validada na fronteira com um schema (`zod`, `valibot`, class-validator no Nest), e não confiada por meio de uma anotação de tipo.
+- Invariantes que podem ser contornadas: campos públicos mutáveis num agregado, construtores ou fábricas que pulam a validação, objetos devolvidos por referência e alterados por quem chama.
+- Dinheiro como ponto flutuante; datas tratadas sem um fuso horário explícito; IDs comparados entre tipos diferentes.
 
-**Errors**
-- Thrown values that aren't `Error` instances; errors without `cause` when wrapping (`new Error('load order', { cause: err })`).
-- `catch (e)` that assumes `e` is an `Error` without narrowing.
-- Errors swallowed (`catch {}` with no comment), or logged **and** rethrown (handled twice).
-- Expected domain failures modeled as generic `Error`, so callers can't branch on them.
-- `return promise` inside `try` without `await`, so the `catch`/`finally` never sees the rejection.
+**Erros**
+- Valores lançados que não são instâncias de `Error`; erros sem `cause` ao encapsular (`new Error('carregar pedido', { cause: err })`).
+- `catch (e)` que assume que `e` é um `Error` sem estreitar.
+- Erros engolidos (`catch {}` sem comentário), ou registrados **e** relançados (tratados duas vezes).
+- Falhas de domínio esperadas modeladas como `Error` genérico, de modo que quem chama não consegue decidir por elas.
+- `return promise` dentro de `try` sem `await`, de modo que o `catch`/`finally` nunca vê a rejeição.
 
-**Async** (see `ts-async-patterns`)
-- Floating promises; `async` callbacks in `forEach`/`map` whose results nobody awaits.
-- Unbounded `Promise.all` over input collections.
-- Missing `AbortSignal` or timeout on outgoing calls; `fetch` without a deadline.
-- Read-modify-write of shared state across an `await`.
-- Timers, intervals and event listeners never cleared; sync or CPU-heavy work on the event loop.
+**Assíncrono** (veja `ts-async-patterns`)
+- Promises soltas; callbacks `async` em `forEach`/`map` cujos resultados ninguém aguarda.
+- `Promise.all` sem limite sobre coleções de entrada.
+- `AbortSignal` ou timeout ausentes em chamadas de saída; `fetch` sem prazo.
+- Ler-alterar-escrever de estado compartilhado atravessando um `await`.
+- Timers, intervals e listeners nunca limpos; trabalho síncrono ou pesado de CPU no event loop.
 
-**Design and coupling** (see `ts-module-layout`)
-- Domain code importing the ORM, the HTTP framework, SDKs or `process.env`.
-- New barrel files, generic folders (`utils/`, `common/`) gaining code, new import cycles.
-- Interfaces declared next to their only implementation "for mocking".
-- Exports that don't need to be exported; default exports where the codebase uses named ones.
-- Framework decorators (Nest, TypeORM) leaking into domain types.
+**Design e acoplamento** (veja `ts-module-layout`)
+- Código de domínio importando o ORM, o framework HTTP, SDKs ou `process.env`.
+- Barrel files novos, pastas genéricas (`utils/`, `common/`) ganhando código, ciclos de import novos.
+- Interfaces declaradas ao lado da sua única implementação "para mockar".
+- Exports que não precisam ser exportados; default exports onde o código usa exports nomeados.
+- Decorators de framework (Nest, TypeORM) vazando para os tipos de domínio.
 
-**Idioms**
-- Union types or `as const` objects vs `enum`: follow the codebase; flag mixing styles in the same module.
-- `interface` vs `type`: follow the codebase.
-- `==` instead of `===`; truthiness checks that misfire on `0` or `''`.
-- Mutating function parameters; shared mutable module-level state.
-- Mixed ESM/CommonJS in the same package; relative ESM imports without `.js` under `nodenext`.
+**Idiomas**
+- Uniões de tipos ou objetos `as const` vs. `enum`: siga o código; sinalize a mistura de estilos no mesmo módulo.
+- `interface` vs. `type`: siga o código.
+- `==` em vez de `===`; checagens de "verdadeiro" que falham com `0` ou `''`.
+- Mutação de parâmetros de função; estado mutável compartilhado no nível do módulo.
+- ESM e CommonJS misturados no mesmo pacote; imports ESM relativos sem `.js` com `nodenext`.
 
-**Resources and performance**
-- Connections, file handles and streams not released in `finally` or `await using`.
-- N+1 queries in loops (see `query-performance`), unbounded result sets without pagination.
-- Large synchronous `JSON.parse`/`readFileSync` in request paths; accidental quadratic work (`array.includes` inside a loop over the same array).
-- Front-end: unnecessary re-renders from unstable props, effects without cleanup, missing dependency arrays.
+**Recursos e desempenho**
+- Conexões, handles de arquivo e streams não liberados em `finally` ou com `await using`.
+- Consultas N+1 em laços (veja `query-performance`), conjuntos de resultado sem limite e sem paginação.
+- `JSON.parse`/`readFileSync` grandes e síncronos em caminhos de requisição; trabalho quadrático acidental (`array.includes` dentro de um laço sobre o mesmo array).
+- Front-end: re-renderizações desnecessárias por props instáveis, effects sem limpeza, arrays de dependência faltando.
 
-**Tests** (see `ts-testing`)
-- The change has tests; a bug fix has a reproducing test.
-- No real waits, no order dependence, no assertions on error strings, no unawaited `rejects`.
+**Testes** (veja `ts-testing`)
+- A mudança tem testes; uma correção de bug tem um teste que o reproduz.
+- Nada de esperas reais, de dependência de ordem, de asserções sobre texto de erro, de `rejects` sem `await`.
 
-## Severity
+## Severidade
 
-| Level | Meaning |
+| Nível | Significado |
 |---|---|
-| Blocker | Bug, data loss, unvalidated external input, unhandled rejection, leak, security issue. Must fix before merge. |
-| Major | Breaks a design rule, weakens type safety on a boundary, or makes the next change risky. Should fix now. |
-| Minor | Clarity or idiom; fix if cheap. |
-| Nit | Preference. Optional; keep few. |
+| Bloqueador | Bug, perda de dados, entrada externa sem validação, rejeição sem tratamento, vazamento, problema de segurança. Precisa ser corrigido antes do merge. |
+| Maior | Quebra uma regra de design, enfraquece a segurança de tipos numa fronteira ou torna a próxima mudança arriscada. Deve ser corrigido agora. |
+| Menor | Clareza ou idioma; corrija se for barato. |
+| Detalhe | Preferência. Opcional; mantenha poucos. |
 
-## Format
+## Formato
 
 ```
-## Summary
-<one paragraph: overall assessment, blockers count>
+## Resumo
+<um parágrafo: avaliação geral, quantidade de bloqueadores>
 
-## Tool results
-<tsc / lint / tests / cycles: pass or failures>
+## Resultado das ferramentas
+<tsc / lint / testes / ciclos: passou ou falhas>
 
-## Findings
-| # | File:line | Severity | Issue | Why it matters | Suggested fix |
+## Achados
+| # | Arquivo:linha | Severidade | Problema | Por que importa | Correção sugerida |
 |---|---|---|---|---|---|
 
-## What's good
-<one or two things worth keeping>
+## O que está bom
+<uma ou duas coisas que vale manter>
 ```
 
-## Avoid
+## Evite
 
-- Formatting comments that the formatter handles.
-- Findings without `file:line` or without a reason.
-- Burying blockers among nits.
-- Asking for more types where the inferred type is already exact.
-- Suggesting a rewrite when a local fix works.
-- Reviewing code outside the requested scope.
-- Claiming tools passed without running them.
+- Comentários de formatação que o formatador resolve.
+- Achados sem `arquivo:linha` ou sem motivo.
+- Esconder bloqueadores no meio dos detalhes.
+- Pedir mais tipos onde o tipo inferido já é exato.
+- Sugerir uma reescrita quando uma correção local resolve.
+- Revisar código fora do escopo pedido.
+- Afirmar que as ferramentas passaram sem rodá-las.

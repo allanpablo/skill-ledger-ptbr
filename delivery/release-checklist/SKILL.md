@@ -1,102 +1,102 @@
 ---
 name: release-checklist
-description: Use before deploying a release to production: checks migrations, feature flags, rollback plan, observability, communication and timing, and gives a go/no-go recommendation with the blockers.
+description: Use antes de implantar uma release em produção: verifica migrações, feature flags, plano de rollback, observabilidade, comunicação e momento, e dá uma recomendação de go/no-go com os bloqueadores.
 ---
 
-# Release Checklist
+# Checklist de Release
 
-A deploy is safe when undoing it is easy and you will know quickly whether you need to. This checklist confirms both before the change reaches users, so that problems are found in a review, not in an incident.
+Um deploy é seguro quando desfazê-lo é fácil e você vai saber rápido se precisa. Este checklist confirma as duas coisas antes de a mudança chegar aos usuários, para que os problemas apareçam numa revisão e não num incidente.
 
-The default output is a **filled checklist with a go/no-go recommendation**. The decision belongs to the user; deploying is never part of this skill.
+A saída padrão é um **checklist preenchido com uma recomendação de go/no-go**. A decisão é do usuário; implantar nunca faz parte desta skill.
 
-## Conventions
+## Convenções
 
-- Inputs: the release from `release-notes` (version, breaking changes); migration plan from `data-migrations`; SLOs and alerts from `observability`; open risks from `threat-modeling`; CI status from `ci-pipeline-review`.
-- Each item is ✅ (done, with evidence), ⚠ (risk accepted, with reason and owner), ❌ (blocker), or N/A (with reason).
-- Evidence means a link, a command output or a named person. "Should be fine" is not evidence.
-- Scale to the change: a copy fix needs the core items; a schema change or a breaking API needs all of them.
+- Entradas: a release de `release-notes` (versão, mudanças incompatíveis); o plano de migração de `data-migrations`; SLOs e alertas de `observability`; riscos em aberto de `threat-modeling`; o status do CI de `ci-pipeline-review`.
+- Cada item é ✅ (feito, com evidência), ⚠ (risco aceito, com motivo e dono), ❌ (bloqueador) ou N/A (com motivo).
+- Evidência é um link, a saída de um comando ou uma pessoa nomeada. "Deve estar tudo bem" não é evidência.
+- Dimensione pela mudança: uma correção de texto precisa dos itens centrais; uma mudança de esquema ou uma API incompatível precisa de todos.
 
 ## Checklist
 
-**Scope**
-- What ships: version, PRs and commits since the last release. Nothing unreviewed or unmerged.
-- Breaking changes listed, with consumers notified.
+**Escopo**
+- O que vai: versão, PRs e commits desde a última release. Nada sem revisão ou sem merge.
+- Mudanças incompatíveis listadas, com os consumidores avisados.
 
-**Build and tests**
-- CI green on the exact commit or artifact being deployed.
-- The artifact is the one tested (same image digest), not rebuilt.
-- Staging (or equivalent) ran this version, with smoke tests passing.
+**Build e testes**
+- CI verde no commit ou artefato exato que será implantado.
+- O artefato é o que foi testado (mesmo digest de imagem), não reconstruído.
+- Staging (ou equivalente) rodou esta versão, com os smoke tests passando.
 
-**Database**
-- Migrations are backward compatible with the currently running version (expand phase only; see `data-migrations`).
-- Lock and duration risk assessed for large tables; `lock_timeout` set.
-- Backfills run separately and are resumable.
-- Contract steps (drops) are **not** in this release unless the old code is already gone.
-- Backup or point-in-time recovery confirmed recent.
+**Banco de dados**
+- As migrações são retrocompatíveis com a versão que está rodando (só a fase de expansão; veja `data-migrations`).
+- Risco de lock e de duração avaliado para tabelas grandes; `lock_timeout` definido.
+- Preenchimentos rodam separados e são retomáveis.
+- Passos de contração (remoções) **não** estão nesta release, a menos que o código antigo já tenha saído.
+- Backup ou recuperação point-in-time confirmados recentes.
 
 **Feature flags**
-- Risky behavior behind a flag, default off, with a kill switch.
-- Each flag has an owner and a removal date.
-- Flag states for this rollout written down (who sees what, when).
+- Comportamento arriscado atrás de uma flag, desligada por padrão, com interruptor de emergência.
+- Cada flag tem um dono e uma data de remoção.
+- Os estados das flags para este rollout estão escritos (quem vê o quê, quando).
 
 **Rollback**
-- How to roll back: previous artifact, flag off, or migration rollback. Steps written and tested at least once.
-- Who decides, and the trigger (e.g. error rate above the SLO burn alert for 10 minutes).
-- What can't be rolled back (data written in a new format, emails sent, external calls) is named.
+- Como reverter: artefato anterior, flag desligada ou rollback da migração. Passos escritos e testados pelo menos uma vez.
+- Quem decide, e o gatilho (por exemplo, taxa de erro acima do alerta de consumo do SLO por 10 minutos).
+- O que não pode ser revertido (dados gravados num formato novo, e-mails enviados, chamadas externas) está nomeado.
 
-**Observability**
-- Dashboards and alerts for the changed paths exist and work (see `observability`).
-- A watch window after deploy, with a named person watching.
-- Success signals known: what "working" looks like in metrics.
+**Observabilidade**
+- Dashboards e alertas para os caminhos alterados existem e funcionam (veja `observability`).
+- Uma janela de observação depois do deploy, com uma pessoa nomeada acompanhando.
+- Sinais de sucesso conhecidos: como "funcionando" aparece nas métricas.
 
-**Security and compliance**
-- Open `threat-modeling` items for this change are mitigated or accepted with an owner.
-- New personal data processing reviewed under `lgpd-compliance`.
-- Secrets and config present in the target environment.
+**Segurança e compliance**
+- Os itens de `threat-modeling` em aberto para esta mudança estão mitigados ou aceitos com dono.
+- Tratamento novo de dados pessoais revisado sob `lgpd-compliance`.
+- Segredos e configuração presentes no ambiente de destino.
 
-**Communication**
-- Release notes ready; support briefed on visible changes.
-- Users or API consumers notified of breaking changes and maintenance windows.
-- The team knows the deploy time and the channel to report problems.
+**Comunicação**
+- Release notes prontas; suporte avisado das mudanças visíveis.
+- Usuários ou consumidores da API avisados de mudanças incompatíveis e de janelas de manutenção.
+- O time sabe o horário do deploy e o canal para reportar problemas.
 
-**Timing**
-- Not during a freeze or peak traffic; not late on the last working day before people are unavailable.
-- The people who can roll back are available for the watch window.
+**Momento**
+- Fora de um congelamento ou de um pico de tráfego; não no fim do último dia útil antes de as pessoas ficarem indisponíveis.
+- As pessoas que conseguem reverter estão disponíveis durante a janela de observação.
 
-**After deploy**
-- Smoke tests in production.
-- Decision point at the end of the watch window: keep, roll back, or roll forward.
+**Depois do deploy**
+- Smoke tests em produção.
+- Ponto de decisão no fim da janela de observação: manter, reverter ou corrigir para frente.
 
-## Recommendation
+## Recomendação
 
-- **Go**: no ❌; every ⚠ has an owner.
-- **Go with conditions**: no ❌, but ⚠ items need a step first (e.g. "deploy with flag off").
-- **No-go**: any ❌. List what clears each one.
+- **Go**: nenhum ❌; todo ⚠ tem dono.
+- **Go com condições**: nenhum ❌, mas itens ⚠ exigem um passo antes (por exemplo, "implantar com a flag desligada").
+- **No-go**: qualquer ❌. Liste o que libera cada um.
 
-## Format
+## Formato
 
 ```
-# Release <version> — <date/time UTC>
+# Release <versão> — <data/hora UTC>
 
-| Area | Item | Status | Evidence / note |
+| Área | Item | Status | Evidência / nota |
 |---|---|---|---|
 
-## Blockers
-## Accepted risks (owner)
-## Rollback plan
-## Recommendation: <Go | Go with conditions | No-go> — <one-line reason>
+## Bloqueadores
+## Riscos aceitos (dono)
+## Plano de rollback
+## Recomendação: <Go | Go com condições | No-go> — <motivo em uma linha>
 ```
 
-## Next
+## Próximo
 
-- `executive-writing` for a go/no-go note to stakeholders.
-- `incident-postmortem` if the rollout goes wrong.
+- `executive-writing` para uma nota de go/no-go às partes interessadas.
+- `incident-postmortem` se o rollout der errado.
 
-## Avoid
+## Evite
 
-- Ticking items without evidence.
-- Shipping migrations and the code that needs them as an incompatible pair.
-- Flags without a kill switch or a removal date.
-- A rollback plan never tried.
-- Deploying with nobody watching.
-- Deploying as part of this skill.
+- Marcar itens sem evidência.
+- Publicar as migrações e o código que precisa delas como um par incompatível.
+- Flags sem interruptor de emergência ou sem data de remoção.
+- Um plano de rollback nunca testado.
+- Implantar sem ninguém acompanhando.
+- Implantar como parte desta skill.

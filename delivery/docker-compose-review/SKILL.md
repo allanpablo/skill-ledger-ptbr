@@ -1,85 +1,85 @@
 ---
 name: docker-compose-review
-description: Use when writing or reviewing Docker Compose files and Dockerfiles: checks healthchecks and startup order, networks and exposed ports, volumes, secrets, resource limits, image hygiene, and parity between development and production.
+description: Use quando escrever ou revisar arquivos do Docker Compose e Dockerfiles: verifica healthchecks e ordem de inicialização, redes e portas expostas, volumes, segredos, limites de recursos, higiene das imagens e paridade entre desenvolvimento e produção.
 ---
 
-# Docker Compose Review
+# Revisão de Docker Compose
 
-Compose files often start as a developer convenience and quietly become the closest thing to a production spec. The review checks that services start in the right order, expose only what they must, keep data where it belongs, and behave in development the way they will in production.
+Arquivos Compose costumam começar como conveniência do desenvolvedor e, sem alarde, viram o mais próximo que existe de uma especificação de produção. A revisão verifica se os serviços sobem na ordem certa, expõem só o que devem, guardam os dados onde é seu lugar e se comportam em desenvolvimento como vão se comportar em produção.
 
-The default output is a **findings table and a parity matrix**. Edit files only when the user asks for it.
+A saída padrão é uma **tabela de achados e uma matriz de paridade**. Edite arquivos só quando o usuário pedir.
 
-## Conventions
+## Convenções
 
-- Scope: `compose.yaml` / `docker-compose*.yml`, override files, the Dockerfiles they build, `.env.example`, and whatever describes production (Kubernetes manifests, a prod compose, the deploy docs).
-- Compose Specification syntax (no top-level `version:`).
-- Every finding cites `file:line` and a reason.
-- Unknown production setup goes to **Open questions**; parity can't be judged without it.
+- Escopo: `compose.yaml` / `docker-compose*.yml`, arquivos de override, os Dockerfiles que eles constroem, `.env.example`, e o que descreve a produção (manifests Kubernetes, um compose de produção, a documentação de deploy).
+- Sintaxe da Compose Specification (sem `version:` no topo).
+- Todo achado cita `arquivo:linha` e um motivo.
+- Configuração de produção desconhecida vai para **Perguntas em aberto**; sem ela, a paridade não pode ser avaliada.
 
 ## Checklist
 
-**Startup and health**
-- Each long-running service has a `healthcheck` that tests readiness (e.g. `pg_isready`, an HTTP `/healthz`), with `interval`, `timeout`, `retries` and `start_period`.
-- `depends_on` uses `condition: service_healthy` (or `service_completed_successfully` for migration jobs). Plain `depends_on` only orders start, it doesn't wait.
-- Migrations run as a one-shot service or step, not inside the app's entrypoint on every replica.
-- The app still retries connections: healthchecks don't replace resilience.
-- `restart:` policy stated.
+**Inicialização e saúde**
+- Cada serviço de longa duração tem um `healthcheck` que testa a prontidão (por exemplo, `pg_isready`, um `/healthz` HTTP), com `interval`, `timeout`, `retries` e `start_period`.
+- `depends_on` usa `condition: service_healthy` (ou `service_completed_successfully` para jobs de migração). `depends_on` simples só ordena a subida, não espera.
+- As migrações rodam como um serviço ou passo de execução única, não dentro do entrypoint da aplicação em toda réplica.
+- A aplicação continua tentando reconectar: healthchecks não substituem resiliência.
+- Política de `restart:` declarada.
 
-**Networks and ports**
-- Only entry points publish ports. Databases and caches stay on internal networks.
-- Published ports bound to `127.0.0.1` in development when exposure isn't needed.
-- Separate networks when groups of services shouldn't talk.
+**Redes e portas**
+- Só os pontos de entrada publicam portas. Bancos e caches ficam em redes internas.
+- Portas publicadas ligadas a `127.0.0.1` em desenvolvimento quando a exposição não é necessária.
+- Redes separadas quando grupos de serviços não devem se falar.
 
-**Volumes and data**
-- Named volumes for data (databases); bind mounts only for source code in development.
-- No data written into the container layer.
-- Init scripts and seed data are idempotent.
+**Volumes e dados**
+- Volumes nomeados para dados (bancos); bind mounts só para código-fonte em desenvolvimento.
+- Nenhum dado gravado na camada do container.
+- Scripts de inicialização e dados de seed são idempotentes.
 
-**Configuration and secrets**
-- Config through environment, with `.env.example` documenting every variable. Real `.env` is git-ignored.
-- Secrets via `secrets:` or the platform's secret store, never baked into images, `ARG`s or committed files.
-- No production credentials in development files.
+**Configuração e segredos**
+- Configuração por ambiente, com `.env.example` documentando cada variável. O `.env` real fica fora do git.
+- Segredos via `secrets:` ou o cofre de segredos da plataforma, nunca embutidos em imagens, `ARG`s ou arquivos versionados.
+- Nada de credenciais de produção em arquivos de desenvolvimento.
 
-**Images**
-- Base images pinned to a version (and digest for production). No `latest`.
-- Multi-stage builds; final image minimal (distroless or slim); for Node, only the built output and production dependencies (`npm ci --omit=dev`), never the dev toolchain or source maps you don't ship.
-- Runs as a non-root `USER`. Read-only root filesystem where possible.
-- `.dockerignore` excludes `.git`, local env files and build outputs.
-- Layer order maximizes cache: `package.json` + lockfile and the install step before the source.
+**Imagens**
+- Imagens base fixadas numa versão (e num digest em produção). Nada de `latest`.
+- Builds multi-stage; imagem final mínima (distroless ou slim); para Node, só o build gerado e as dependências de produção (`npm ci --omit=dev`), nunca o toolchain de desenvolvimento nem source maps que você não distribui.
+- Roda como um `USER` não root. Sistema de arquivos raiz somente leitura onde for possível.
+- `.dockerignore` exclui `.git`, arquivos de ambiente locais e saídas de build.
+- Ordem das camadas maximiza o cache: `package.json` + lockfile e o passo de instalação antes do código-fonte.
 
-**Resources**
-- Memory and CPU limits on services that can run away. Log rotation configured for the logging driver.
+**Recursos**
+- Limites de memória e CPU nos serviços que podem disparar. Rotação de logs configurada no driver de log.
 
-## Dev/prod parity
+## Paridade dev/prod
 
-The same image (built once) runs everywhere; only configuration changes. Development additions (hot reload, debuggers, bind mounts, admin UIs) live in `compose.override.yaml` or profiles, not in the base file. Backing services use the same major version as production (Postgres 16 locally if production runs 16).
+A mesma imagem (construída uma vez) roda em todo lugar; só a configuração muda. Os acréscimos de desenvolvimento (hot reload, depuradores, bind mounts, painéis de administração) ficam em `compose.override.yaml` ou em profiles, não no arquivo base. Os serviços de apoio usam a mesma versão principal da produção (Postgres 16 localmente se a produção roda 16).
 
-## Format
+## Formato
 
 ```
-## Findings
-| # | File:line | Category | Severity | Issue | Fix |
+## Achados
+| # | Arquivo:linha | Categoria | Severidade | Problema | Correção |
 |---|---|---|---|---|---|
 
-## Parity matrix
-| Service | Dev (image/version, config) | Prod | Gap | Risk |
+## Matriz de paridade
+| Serviço | Dev (imagem/versão, config) | Prod | Diferença | Risco |
 
-## Open questions
+## Perguntas em aberto
 ```
 
-Severity: Blocker (secret exposure, data loss, prod-only failure) · Major · Minor · Nit.
+Severidade: Bloqueador (exposição de segredo, perda de dados, falha só em produção) · Maior · Menor · Detalhe.
 
-## Next
+## Próximo
 
-- `ci-pipeline-review` when CI builds these images or runs the stack.
-- `release-checklist` for config and version gaps before a deploy.
-- `threat-modeling` for exposed services.
+- `ci-pipeline-review` quando o CI constrói essas imagens ou sobe o stack.
+- `release-checklist` para diferenças de configuração e versão antes de um deploy.
+- `threat-modeling` para serviços expostos.
 
-## Avoid
+## Evite
 
-- `latest` tags.
-- Publishing database ports to `0.0.0.0`.
-- Secrets in `environment:` committed to the repo.
-- `sleep` in entrypoints to wait for dependencies.
-- Running as root by default.
-- A dev stack on different major versions than production.
+- Tags `latest`.
+- Publicar portas de banco em `0.0.0.0`.
+- Segredos em `environment:` versionados no repositório.
+- `sleep` em entrypoints para esperar dependências.
+- Rodar como root por padrão.
+- Um stack de desenvolvimento em versões principais diferentes da produção.

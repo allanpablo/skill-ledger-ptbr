@@ -1,104 +1,104 @@
 ---
 name: lgpd-compliance
-description: Use when designing or reviewing a system, feature or data model that handles personal data under Brazil's LGPD: classifies data, assigns legal bases, retention and data subject rights, and derives technical controls.
+description: Use quando desenhar ou revisar um sistema, funcionalidade ou modelo de dados que trata dados pessoais sob a LGPD: classifica os dados, atribui bases legais, retenção e direitos dos titulares, e deriva os controles técnicos.
 ---
 
-# LGPD Compliance
+# Conformidade com a LGPD
 
-Applies the LGPD (Lei nº 13.709/2018) to a system, feature or domain model, from the engineering side: what data exists, why it is processed, on which legal basis, for how long, who can access it, and which technical controls follow.
+Aplica a LGPD (Lei nº 13.709/2018) a um sistema, funcionalidade ou modelo de domínio, pelo lado da engenharia: que dados existem, por que são tratados, com qual base legal, por quanto tempo, quem pode acessá-los e quais controles técnicos decorrem disso.
 
-This is **compliance by design**, not legal advice. Every output ends with the points that must be validated by the Data Protection Officer (Encarregado) or legal counsel.
+Isto é **conformidade desde a concepção** (privacy by design), não aconselhamento jurídico. Toda saída termina com os pontos que precisam ser validados pelo Encarregado ou pelo jurídico.
 
-## Conventions
+## Convenções
 
-- Legal terms as pt-br followed by en-us: Titular (Data Subject), Controlador (Controller), Operador (Processor), Encarregado (DPO), Tratamento (Processing), Base Legal (Legal Basis), Dado Pessoal Sensível (Sensitive Personal Data), Anonimização (Anonymization), Pseudonimização (Pseudonymization), RIPD (Data Protection Impact Assessment), ANPD (National Data Protection Authority).
-- Cite LGPD articles when stating an obligation, so it can be verified.
-- Do not invent legal bases or retention periods. Unknown items go to **Open questions**.
-- ANPD regulations change. When a deadline or procedure depends on ANPD regulation, flag it for verification against the current text.
+- Termos jurídicos em pt-BR seguidos do en-US: Titular (Data Subject), Controlador (Controller), Operador (Processor), Encarregado (DPO), Tratamento (Processing), Base Legal (Legal Basis), Dado Pessoal Sensível (Sensitive Personal Data), Anonimização (Anonymization), Pseudonimização (Pseudonymization), RIPD (Data Protection Impact Assessment), ANPD (National Data Protection Authority).
+- Cite os artigos da LGPD ao enunciar uma obrigação, para que possa ser verificada.
+- Não invente bases legais nem prazos de retenção. Itens desconhecidos vão para **Perguntas em aberto**.
+- As regulamentações da ANPD mudam. Quando um prazo ou procedimento depender de regulamento da ANPD, sinalize-o para verificação contra o texto vigente.
 
-## Core principle
+## Princípio central
 
-Compliance starts with **purpose**. Every piece of personal data must answer: for what, on which basis, for how long. Data that cannot answer is data that should not be collected (necessity principle, Art. 6, III).
+A conformidade começa pela **finalidade**. Todo dado pessoal precisa responder: para quê, com qual base, por quanto tempo. Um dado que não consegue responder é um dado que não deveria ser coletado (princípio da necessidade, Art. 6º, III).
 
-## Process
+## Processo
 
-### 1. Inventory the data
-List every personal data element the system collects, derives or receives from other systems. Include the non-obvious: IP addresses, device IDs, logs, geolocation, free-text fields, file uploads, data inside events and queues, backups.
+### 1. Inventariar os dados
+Liste cada dado pessoal que o sistema coleta, deriva ou recebe de outros sistemas. Inclua os não óbvios: endereços IP, IDs de dispositivo, logs, geolocalização, campos de texto livre, uploads de arquivos, dados dentro de eventos e filas, backups.
 
-### 2. Classify each element
-| Class | Definition | Article |
+### 2. Classificar cada dado
+| Classe | Definição | Artigo |
 |---|---|---|
-| Personal data | Identifies or can identify a natural person. | Art. 5, I |
-| Sensitive personal data | Racial/ethnic origin, religious belief, political opinion, union or religious/philosophical/political organization membership, health or sex life, genetic or biometric data. | Art. 5, II |
-| Children's and adolescents' data | Requires processing in their best interest; children's data under specific rules. | Art. 14 |
-| Anonymized data | Cannot be re-identified by reasonable means. Out of scope while it stays anonymous. | Art. 5, III; Art. 12 |
-| Pseudonymized data | Still personal data: re-identification is possible with the separate key. | Art. 13, §4 |
+| Dado pessoal | Identifica ou pode identificar uma pessoa natural. | Art. 5º, I |
+| Dado pessoal sensível | Origem racial ou étnica, convicção religiosa, opinião política, filiação a sindicato ou a organização de caráter religioso, filosófico ou político, dado referente à saúde ou à vida sexual, dado genético ou biométrico. | Art. 5º, II |
+| Dados de crianças e adolescentes | Exigem tratamento no seu melhor interesse; dados de crianças seguem regras específicas. | Art. 14 |
+| Dado anonimizado | Não pode ser reidentificado por meios razoáveis. Fora do escopo enquanto permanecer anônimo. | Art. 5º, III; Art. 12 |
+| Dado pseudonimizado | Continua sendo dado pessoal: a reidentificação é possível com a chave mantida separada. | Art. 13, §4º |
 
-### 3. Map processing to purpose and legal basis
-For each purpose (not each field), state the purpose in one sentence, the data used, and the legal basis.
+### 3. Ligar o tratamento à finalidade e à base legal
+Para cada finalidade (não para cada campo), declare a finalidade em uma frase, os dados usados e a base legal.
 
-- **Personal data** (Art. 7): consent; legal or regulatory obligation; public administration; research by a research body; performance of a contract; regular exercise of rights; protection of life; health protection by health professionals or services; legitimate interest; credit protection.
-- **Sensitive data** (Art. 11): narrower list. Legitimate interest, contract performance and credit protection are **not** available. Health protection, legal/regulatory obligation, protection of life, regular exercise of rights and fraud prevention/data subject security are the usual candidates.
-- **Consent** must be free, informed, unambiguous and for a specific purpose, and can be revoked (Art. 8). Prefer another basis when one genuinely applies; a system built on consent must support revocation.
-- **Legitimate interest** requires a balancing test and only the strictly necessary data (Art. 10).
+- **Dados pessoais** (Art. 7º): consentimento; cumprimento de obrigação legal ou regulatória; administração pública; estudos por órgão de pesquisa; execução de contrato; exercício regular de direitos; proteção da vida; tutela da saúde por profissionais ou serviços de saúde; interesse legítimo; proteção do crédito.
+- **Dados sensíveis** (Art. 11): lista mais restrita. Interesse legítimo, execução de contrato e proteção do crédito **não** estão disponíveis. Tutela da saúde, obrigação legal ou regulatória, proteção da vida, exercício regular de direitos e prevenção à fraude e à segurança do titular são os candidatos habituais.
+- O **consentimento** precisa ser livre, informado, inequívoco e para uma finalidade determinada, e pode ser revogado (Art. 8º). Prefira outra base quando uma de fato se aplicar; um sistema construído sobre consentimento precisa suportar a revogação.
+- O **interesse legítimo** exige um teste de balanceamento e só os dados estritamente necessários (Art. 10).
 
-### 4. Define retention and end of processing
-For each purpose: how long the data is kept, what triggers the end (Art. 15), and what happens after: deletion, anonymization, or retention under an Art. 16 exception (e.g., legal obligation). A legal retention period must be named, not assumed.
+### 4. Definir a retenção e o término do tratamento
+Para cada finalidade: por quanto tempo o dado é mantido, o que dispara o término (Art. 15) e o que acontece depois: exclusão, anonimização ou conservação sob uma exceção do Art. 16 (por exemplo, obrigação legal). Um prazo legal de retenção precisa ser nomeado, não suposto.
 
-### 5. Support data subject rights (Art. 18)
-For each right, state how the system serves it or why it does not apply:
-confirmation of processing; access; correction; anonymization, blocking or deletion of unnecessary or excessive data; portability; deletion of data processed by consent; information about sharing; information about not consenting; revocation of consent. Also review of automated decisions (Art. 20) when the system makes them.
+### 5. Atender aos direitos dos titulares (Art. 18)
+Para cada direito, declare como o sistema o atende ou por que não se aplica:
+confirmação da existência de tratamento; acesso; correção; anonimização, bloqueio ou eliminação de dados desnecessários ou excessivos; portabilidade; eliminação dos dados tratados com consentimento; informação sobre compartilhamento; informação sobre a possibilidade de não consentir; revogação do consentimento. E também a revisão de decisões automatizadas (Art. 20), quando o sistema as toma.
 
-Engineering consequence: personal data must be findable per data subject across tables, files, events and backups. If it cannot be found, it cannot be returned or deleted.
+Consequência para a engenharia: os dados pessoais precisam ser localizáveis por titular em tabelas, arquivos, eventos e backups. Se não podem ser encontrados, não podem ser devolvidos nem excluídos.
 
-### 6. Map sharing and transfers
-List every recipient: processors (cloud, e-mail, analytics, AI providers), other controllers, public bodies. For transfers outside Brazil, identify the Art. 33 mechanism. Processors act on the controller's instructions (Art. 39).
+### 6. Mapear compartilhamentos e transferências
+Liste cada destinatário: operadores (nuvem, e-mail, analytics, provedores de IA), outros controladores, órgãos públicos. Para transferências para fora do Brasil, identifique o mecanismo do Art. 33. Os operadores agem segundo as instruções do controlador (Art. 39).
 
-### 7. Derive technical controls (Art. 46)
-Choose proportionally to risk:
-- **Minimization**: do not collect what has no purpose; avoid free-text fields that attract sensitive data.
-- **Segregation**: sensitive data in its own tables or schema, with restricted access.
-- **Encryption**: in transit always; at rest for sensitive data (column-level or application-level when database-level is not enough).
-- **Pseudonymization**: for analytics, BI and replicas that do not need identity.
-- **Access control**: least privilege, by role and by purpose; row-level security where one table serves several contexts.
-- **Audit trail**: append-only record of who accessed or changed personal data, when and why. Required in practice to answer rights and incidents.
-- **Logs and observability**: no personal data in logs, traces, metrics labels or error messages. Mask by default.
-- **Deletion for real**: soft delete is not deletion. Define how deletion or anonymization reaches replicas, caches, search indexes, queues and backups.
-- **Non-production environments**: no real personal data in development or test without anonymization.
+### 7. Derivar os controles técnicos (Art. 46)
+Escolha de forma proporcional ao risco:
+- **Minimização**: não colete o que não tem finalidade; evite campos de texto livre que atraem dados sensíveis.
+- **Segregação**: dados sensíveis em tabelas ou schema próprios, com acesso restrito.
+- **Criptografia**: em trânsito, sempre; em repouso para dados sensíveis (no nível da coluna ou da aplicação quando o nível do banco não for suficiente).
+- **Pseudonimização**: para analytics, BI e réplicas que não precisam da identidade.
+- **Controle de acesso**: privilégio mínimo, por papel e por finalidade; segurança por linha (row-level security) onde uma tabela atende vários contextos.
+- **Trilha de auditoria**: registro somente de acréscimo de quem acessou ou alterou dados pessoais, quando e por quê. Na prática, exigido para responder a direitos e incidentes.
+- **Logs e observabilidade**: nada de dados pessoais em logs, traces, labels de métricas ou mensagens de erro. Mascare por padrão.
+- **Exclusão de verdade**: soft delete não é exclusão. Defina como a exclusão ou a anonimização chega a réplicas, caches, índices de busca, filas e backups.
+- **Ambientes fora de produção**: nada de dados pessoais reais em desenvolvimento ou teste sem anonimização.
 
-### 8. Assess the need for an impact assessment
-Recommend an RIPD (Art. 38) when processing involves sensitive data at scale, large-scale processing, systematic monitoring, new technologies, automated decisions with significant effect, or legitimate interest as the basis for high-risk processing.
+### 8. Avaliar a necessidade de um relatório de impacto
+Recomende um RIPD (Art. 38) quando o tratamento envolver dados sensíveis em escala, tratamento em larga escala, monitoramento sistemático, tecnologias novas, decisões automatizadas com efeito significativo, ou interesse legítimo como base para um tratamento de alto risco.
 
-### 9. Prepare for incidents
-State how a security incident would be detected and scoped (which data subjects, which data). Communication to the ANPD and data subjects is required when the incident may cause relevant risk or damage (Art. 48); check the deadline in the current ANPD regulation.
+### 9. Preparar-se para incidentes
+Declare como um incidente de segurança seria detectado e dimensionado (quais titulares, quais dados). A comunicação à ANPD e aos titulares é obrigatória quando o incidente puder acarretar risco ou dano relevante (Art. 48); verifique o prazo no regulamento vigente da ANPD.
 
-## Output format
+## Formato de saída
 
 ```
-## Data inventory
-| Data | Class | Source | Where stored | Purposes |
+## Inventário de dados
+| Dado | Classe | Origem | Onde é armazenado | Finalidades |
 
-## Processing map
-| Purpose | Data | Legal basis (article) | Retention / end trigger | Recipients |
+## Mapa de tratamento
+| Finalidade | Dados | Base legal (artigo) | Retenção / gatilho de término | Destinatários |
 
-## Data subject rights
-| Right | How it is served | Gaps |
+## Direitos dos titulares
+| Direito | Como é atendido | Lacunas |
 
-## Technical controls
-- <control> — applies to <data/flow> — reason
+## Controles técnicos
+- <controle> — aplica-se a <dado/fluxo> — motivo
 
-## Impact assessment
-<needed / not needed, and why>
+## Relatório de impacto
+<necessário / não necessário, e por quê>
 
-## Open questions
-- <legal basis, retention period, contracts, transfers to validate with the DPO/legal>
+## Perguntas em aberto
+- <base legal, prazo de retenção, contratos, transferências a validar com o Encarregado/jurídico>
 ```
 
-## Avoid
+## Evite
 
-- Treating consent as the default basis for everything.
-- Assuming pseudonymized data is outside the LGPD.
-- Retaining data "just in case" with no purpose or period.
-- Personal data in logs, URLs, analytics events or test fixtures.
-- Soft delete presented as deletion.
-- Presenting conclusions as legal advice.
+- Tratar o consentimento como base padrão para tudo.
+- Supor que dados pseudonimizados estão fora da LGPD.
+- Guardar dados "por via das dúvidas", sem finalidade nem prazo.
+- Dados pessoais em logs, URLs, eventos de analytics ou fixtures de teste.
+- Soft delete apresentado como exclusão.
+- Apresentar conclusões como aconselhamento jurídico.

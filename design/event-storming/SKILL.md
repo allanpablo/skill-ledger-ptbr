@@ -1,91 +1,91 @@
 ---
 name: event-storming
-description: Use when a domain is still unclear before modeling it: runs an Event Storming session with the user as domain expert, discovering domain events, commands, actors, policies, read models and hotspots, and proposes candidate aggregates and context boundaries.
+description: Use quando um domínio ainda não está claro antes de modelá-lo: conduz uma sessão de Event Storming com o usuário como especialista do domínio, descobrindo eventos de domínio, comandos, atores, políticas, modelos de leitura e pontos críticos, e propõe agregados e fronteiras de contexto candidatos.
 ---
 
 # Event Storming
 
-Discovers how a business works by telling its story as a sequence of facts that happened. Events are easier for domain experts to state than entities or tables, and the gaps between them reveal the rules nobody wrote down.
+Descobre como um negócio funciona contando a sua história como uma sequência de fatos que aconteceram. Eventos são mais fáceis de enunciar para os especialistas do domínio do que entidades ou tabelas, e as lacunas entre eles revelam as regras que ninguém escreveu.
 
-The user is the domain expert. Ask, don't assume. The output is a **structured event timeline**, not a model; aggregates come last and are only candidates.
+O usuário é o especialista do domínio. Pergunte, não suponha. A saída é uma **linha do tempo de eventos estruturada**, não um modelo; os agregados vêm por último e são só candidatos.
 
-## Conventions
+## Convenções
 
-- Modeling terms as pt-br followed by en-us, as in `domain-modeling`: Evento de Domínio (Domain Event), Comando (Command), Ator (Actor), Política (Policy), Modelo de Leitura (Read Model), Sistema Externo (External System), Ponto Crítico (Hotspot), Agregado (Aggregate).
-- Names in the user's ubiquitous language. Events in past tense ("Pedido Confirmado", "Order Confirmed"); commands in imperative ("Confirmar Pedido", "Confirm Order").
-- Inputs: raw findings from `requirements-elicitation`, documents, or the user's own words.
-- Everything the user hasn't confirmed is a **hotspot**, never a fact.
+- Termos de modelagem em pt-BR seguidos do en-US, como em `domain-modeling`: Evento de Domínio (Domain Event), Comando (Command), Ator (Actor), Política (Policy), Modelo de Leitura (Read Model), Sistema Externo (External System), Ponto Crítico (Hotspot), Agregado (Aggregate).
+- Nomes na linguagem ubíqua do usuário. Eventos no passado ("Pedido Confirmado", "Order Confirmed"); comandos no imperativo ("Confirmar Pedido", "Confirm Order").
+- Entradas: achados brutos de `requirements-elicitation`, documentos ou as próprias palavras do usuário.
+- Tudo o que o usuário não confirmou é um **ponto crítico**, nunca um fato.
 
-## Levels
+## Níveis
 
-| Level | Question | Use when |
+| Nível | Pergunta | Use quando |
 |---|---|---|
-| Big picture | What happens in the whole business flow? | Starting a product or a large area; finding context boundaries |
-| Process level | How does this one process work, rule by rule? | Designing a feature or a use case |
-| Design level | Which aggregate accepts each command and enforces which rule? | Right before `domain-modeling` |
+| Visão geral (big picture) | O que acontece no fluxo inteiro do negócio? | Iniciar um produto ou uma área grande; encontrar fronteiras de contexto |
+| Processo | Como este processo funciona, regra a regra? | Desenhar uma funcionalidade ou um caso de uso |
+| Design | Qual agregado aceita cada comando e garante qual regra? | Logo antes de `domain-modeling` |
 
-State which level you are running. Don't jump to design level before the timeline is stable.
+Diga qual nível você está conduzindo. Não pule para o nível de design antes de a linha do tempo estar estável.
 
-## Process
+## Processo
 
-Run it as rounds of questions with the user. Show the timeline after each round.
+Conduza em rodadas de perguntas com o usuário. Mostre a linha do tempo após cada rodada.
 
-### 1. Chaotic exploration
-Ask for every event the user can think of in the scope, in any order. Prompt with: "What happens before that?", "What happens after?", "What can go wrong?", "What happens at the end of the day / month?". Collect, don't judge.
+### 1. Exploração caótica
+Peça todos os eventos que o usuário conseguir lembrar no escopo, em qualquer ordem. Estimule com: "O que acontece antes disso?", "O que acontece depois?", "O que pode dar errado?", "O que acontece no fim do dia / do mês?". Colete, não julgue.
 
-### 2. Enforce the timeline
-Order events in time. Merge duplicates; split events that hide two facts. Mark pivotal events, where the flow changes phase or ownership (e.g. "Payment Captured"). They often mark context boundaries.
+### 2. Impor a linha do tempo
+Ordene os eventos no tempo. Funda duplicados; separe eventos que escondem dois fatos. Marque os eventos pivô, onde o fluxo muda de fase ou de dono (por exemplo, "Pagamento Capturado"). Eles costumam marcar fronteiras de contexto.
 
-### 3. Commands and actors
-For each event: who or what caused it? A command issued by an **actor** (person/role), an **external system**, a **policy**, or time ("End of Month Reached").
+### 3. Comandos e atores
+Para cada evento: quem ou o que o causou? Um comando emitido por um **ator** (pessoa/papel), um **sistema externo**, uma **política** ou o tempo ("Fim do Mês Atingido").
 
-### 4. Policies
-Reactions that connect events to commands: "Whenever <event>, then <command>". Ask if each is automatic, manual, or conditional. Policies are where hidden business rules live.
+### 4. Políticas
+Reações que ligam eventos a comandos: "Sempre que <evento>, então <comando>". Pergunte se cada uma é automática, manual ou condicional. As políticas são onde moram as regras de negócio escondidas.
 
-### 5. Read models
-What information does the actor need to decide to issue the command? Those are read models (screens, reports, queries).
+### 5. Modelos de leitura
+De que informação o ator precisa para decidir emitir o comando? Esses são os modelos de leitura (telas, relatórios, consultas).
 
-### 6. Hotspots
-Mark every conflict, unknown, disagreement, exception or pain point. Each one becomes a question for the user or an `RN-NN` candidate for `requirements-gathering`.
+### 6. Pontos críticos
+Marque cada conflito, incógnita, discordância, exceção ou dor. Cada um vira uma pergunta para o usuário ou um candidato a `RN-NN` para `requirements-gathering`.
 
-### 7. Candidate aggregates and boundaries (design level only)
-Group commands and events around the thing that must be consistent to accept the command. That thing is a candidate aggregate. Group the timeline into areas where language and ownership stay the same. These are candidate bounded contexts.
+### 7. Agregados e fronteiras candidatos (só no nível de design)
+Agrupe comandos e eventos em torno da coisa que precisa estar consistente para aceitar o comando. Essa coisa é um agregado candidato. Agrupe a linha do tempo em áreas onde a linguagem e a propriedade permanecem as mesmas. Esses são os contextos delimitados candidatos.
 
-## Format
+## Formato
 
 ```
-## Scope and level
-<process or area> — <big picture | process | design>
+## Escopo e nível
+<processo ou área> — <visão geral | processo | design>
 
-## Timeline
-| # | Event | Triggered by (command) | Actor / system / policy / time | Read model needed | Notes |
+## Linha do tempo
+| # | Evento | Disparado por (comando) | Ator / sistema / política / tempo | Modelo de leitura necessário | Notas |
 |---|---|---|---|---|---|
 
-## Policies
-- Whenever <event>, then <command> (<automatic | manual | conditional: …>)
+## Políticas
+- Sempre que <evento>, então <comando> (<automática | manual | condicional: …>)
 
-## Hotspots
-| # | Where | Question / conflict | Owner to answer |
+## Pontos críticos
+| # | Onde | Pergunta / conflito | Quem responde |
 
-## Candidate aggregates (design level)
-| Aggregate | Commands accepted | Events emitted | Rules it protects |
+## Agregados candidatos (nível de design)
+| Agregado | Comandos aceitos | Eventos emitidos | Regras que protege |
 
-## Candidate contexts
-<pivotal events and language changes that suggest boundaries>
+## Contextos candidatos
+<eventos pivô e mudanças de linguagem que sugerem fronteiras>
 ```
 
-A Mermaid `flowchart LR` of the timeline is optional, for flows with many branches.
+Um `flowchart LR` em Mermaid da linha do tempo é opcional, para fluxos com muitas ramificações.
 
-## Next
+## Próximo
 
-- `bounded-context-mapping` with the candidate contexts.
-- `domain-modeling` with the candidate aggregates, rules and events.
-- `requirements-gathering` with the hotspots and policies as rules to confirm.
+- `bounded-context-mapping` com os contextos candidatos.
+- `domain-modeling` com os agregados, regras e eventos candidatos.
+- `requirements-gathering` com os pontos críticos e as políticas como regras a confirmar.
 
-## Avoid
+## Evite
 
-- Starting from entities or tables.
-- Events in present tense or as CRUD ("Order Updated"). Ask what actually happened.
-- Filling gaps with plausible rules. Mark a hotspot.
-- Designing aggregates before the timeline is agreed.
-- Technical events ("Row Inserted", "Message Sent to Kafka") at big-picture or process level.
+- Começar por entidades ou tabelas.
+- Eventos no presente ou como CRUD ("Pedido Atualizado"). Pergunte o que de fato aconteceu.
+- Preencher lacunas com regras plausíveis. Marque um ponto crítico.
+- Desenhar agregados antes de a linha do tempo estar acordada.
+- Eventos técnicos ("Linha Inserida", "Mensagem Enviada ao Kafka") nos níveis de visão geral ou de processo.

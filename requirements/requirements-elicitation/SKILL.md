@@ -1,123 +1,123 @@
 ---
 name: requirements-elicitation
-description: Use when knowledge still has to be drawn out of stakeholders: prepares interview scripts, runs question rounds with the user as the domain expert, and records raw sourced findings, conflicts and gaps.
+description: Use quando o conhecimento ainda precisa ser extraído das partes interessadas: prepara roteiros de entrevista, conduz rodadas de perguntas com o usuário como especialista do domínio e registra achados brutos com fonte, conflitos e lacunas.
 ---
 
-# Requirements Elicitation
+# Elicitação de Requisitos
 
-Draws out what stakeholders know, including what they don't realize they know. The product is **raw, sourced findings**, not a requirements document. Structuring them is the job of the `requirements-gathering` skill.
+Extrai o que as partes interessadas sabem, inclusive o que elas não percebem que sabem. O produto são **achados brutos, com fonte**, não um documento de requisitos. Estruturá-los é trabalho da skill `requirements-gathering`.
 
-Elicitation is about the business, never about the solution. Screens, tables and technologies come later.
+A elicitação trata do negócio, nunca da solução. Telas, tabelas e tecnologias vêm depois.
 
-## Conventions
+## Convenções
 
-- Terms as pt-br followed by en-us: Parte Interessada (Stakeholder), Ator (Actor), Conhecimento Tácito (Tacit Knowledge), Regra de Negócio (Business Rule), Exceção (Exception), Contorno (Workaround), Linguagem Ubíqua (Ubiquitous Language).
-- Record the stakeholders' own words for domain terms. Do not translate them into technical vocabulary.
-- Every finding carries its source and its nature: **stated** (someone said it), **observed** (seen in a document, spreadsheet, form or legacy system), **inferred** (your interpretation, pending confirmation).
+- Termos em pt-BR seguidos do en-US: Parte Interessada (Stakeholder), Ator (Actor), Conhecimento Tácito (Tacit Knowledge), Regra de Negócio (Business Rule), Exceção (Exception), Contorno (Workaround), Linguagem Ubíqua (Ubiquitous Language).
+- Registre as próprias palavras das partes interessadas para termos do domínio. Não as traduza para vocabulário técnico.
+- Todo achado traz sua fonte e sua natureza: **declarado** (alguém disse), **observado** (visto num documento, planilha, formulário ou sistema legado), **inferido** (sua interpretação, pendente de confirmação).
 
-## Core principle
+## Princípio central
 
-People describe the normal flow and forget the exceptions, because the exceptions are where they work around the system without thinking about it. The value of elicitation is in the exceptions, the workarounds and the "it depends". Edge cases are requirements too: a picture of the happy path alone is incomplete by definition.
+As pessoas descrevem o fluxo normal e esquecem as exceções, porque é nas exceções que elas contornam o sistema sem pensar. O valor da elicitação está nas exceções, nos contornos e no "depende". Casos de borda também são requisitos: um retrato só do caminho feliz é incompleto por definição.
 
-## Modes
+## Modos
 
-1. **Prepare a session**: the user will talk to stakeholders. Produce the stakeholder map and an interview script.
-2. **Elicit directly**: the user is the domain expert. Ask questions in rounds and record the findings.
+1. **Preparar uma sessão**: o usuário vai conversar com as partes interessadas. Produza o mapa de partes interessadas e um roteiro de entrevista.
+2. **Elicitar diretamente**: o usuário é o especialista do domínio. Faça perguntas em rodadas e registre os achados.
 
-When the mode is not clear, ask which one.
+Quando o modo não estiver claro, pergunte qual é.
 
-## Process
+## Processo
 
-### 1. Map stakeholders
-Who uses, who decides, who pays, who is affected, who audits, who operates the current process. For each: what they know, what they want, what they fear. Missing stakeholders are a risk: name them.
+### 1. Mapear as partes interessadas
+Quem usa, quem decide, quem paga, quem é afetado, quem audita, quem opera o processo atual. Para cada uma: o que sabe, o que quer, o que teme. Partes interessadas ausentes são um risco: nomeie-as.
 
-### 2. Choose techniques
-- **Interview**: default for understanding goals and rules.
-- **Observation (shadowing)**: when the process is manual or habitual; people do more than they describe.
-- **Artifact analysis**: forms, spreadsheets, reports, legacy screens and databases. Every column of a spreadsheet someone keeps by hand is a requirement nobody wrote down.
-- **Scenario walkthrough**: walk one real, recent case from start to end.
-- **Concrete examples**: ask for real numbers and real cases to pin down rules ("give me an example where the discount was not applied").
-- **Workshop**: when several stakeholders disagree or own different parts of the flow.
+### 2. Escolher as técnicas
+- **Entrevista**: padrão para entender objetivos e regras.
+- **Observação (shadowing)**: quando o processo é manual ou habitual; as pessoas fazem mais do que descrevem.
+- **Análise de artefatos**: formulários, planilhas, relatórios, telas e bancos legados. Cada coluna de uma planilha mantida à mão é um requisito que ninguém escreveu.
+- **Percurso de cenário**: percorra um caso real e recente do início ao fim.
+- **Exemplos concretos**: peça números e casos reais para fixar as regras ("me dê um exemplo em que o desconto não foi aplicado").
+- **Workshop**: quando várias partes interessadas discordam ou são donas de partes diferentes do fluxo.
 
-### 3. Ask in layers
-Run rounds of at most 5–7 questions. Each round deepens what the previous one opened.
+### 3. Perguntar em camadas
+Faça rodadas de no máximo 5–7 perguntas. Cada rodada aprofunda o que a anterior abriu.
 
-- **Context**: what is the goal? What happens today without the system? What hurts the most?
-- **Flow**: what starts the process? Who does what, in what order? What ends it?
-- **Rules**: what decides each step? Who can do it, and when not? Are there limits, deadlines, approvals?
-- **Exceptions**: what happens when it goes wrong, is late, is cancelled, is done twice? What is the most annoying case of last month? What inputs are invalid, missing or unexpected? What constraints can never be broken?
-- **Workarounds**: what do you do outside the system today? Which spreadsheet, message, note?
-- **Data**: what information is needed at each step? Where does it come from? Who corrects it when it is wrong?
-- **Volume and frequency**: how many per day, at peak times? How many users at once?
-- **Outcome**: how do you know it worked? What would make this project a failure?
+- **Contexto**: qual é o objetivo? O que acontece hoje sem o sistema? O que mais dói?
+- **Fluxo**: o que inicia o processo? Quem faz o quê, em que ordem? O que o encerra?
+- **Regras**: o que decide cada passo? Quem pode fazer, e quando não pode? Há limites, prazos, aprovações?
+- **Exceções**: o que acontece quando dá errado, atrasa, é cancelado, é feito duas vezes? Qual foi o caso mais chato do mês passado? Que entradas são inválidas, ausentes ou inesperadas? Que restrições nunca podem ser quebradas?
+- **Contornos**: o que vocês fazem fora do sistema hoje? Qual planilha, mensagem, anotação?
+- **Dados**: que informação é necessária em cada passo? De onde vem? Quem corrige quando está errada?
+- **Volume e frequência**: quantos por dia, nos horários de pico? Quantos usuários ao mesmo tempo?
+- **Resultado**: como vocês sabem que funcionou? O que faria este projeto ser um fracasso?
 
-### 4. Question well
-- Open questions first; closed ones only to confirm.
-- One question at a time; no compound questions.
-- No leading questions ("you'd want a dashboard, right?").
-- Ask "why" until the goal appears behind the request. A requested feature is often a solution to an unstated problem.
-- Ask for examples whenever an answer contains "usually", "depends", "sometimes" or "always".
-- Play back what you understood, in their words, and ask them to correct it.
+### 4. Perguntar bem
+- Perguntas abertas primeiro; fechadas só para confirmar.
+- Uma pergunta por vez; nada de perguntas compostas.
+- Nada de perguntas indutoras ("você ia querer um dashboard, né?").
+- Pergunte "por quê" até o objetivo aparecer por trás do pedido. Uma funcionalidade pedida muitas vezes é a solução para um problema não dito.
+- Peça exemplos sempre que uma resposta tiver "normalmente", "depende", "às vezes" ou "sempre".
+- Devolva o que entendeu, nas palavras deles, e peça que corrijam.
 
-### 5. Record findings
-Capture facts, not conclusions. Separate what was said from what you think it means.
+### 5. Registrar os achados
+Capture fatos, não conclusões. Separe o que foi dito do que você acha que significa.
 
-### 6. Surface conflicts and gaps
-Different stakeholders describing the same thing differently is a finding, not noise. Record both versions and who said each. Never resolve a conflict by choosing one yourself.
+### 6. Revelar conflitos e lacunas
+Partes interessadas descrevendo a mesma coisa de formas diferentes é um achado, não ruído. Registre as duas versões e quem disse cada uma. Nunca resolva um conflito escolhendo uma por conta própria.
 
-Questions are deliverables. Each gap becomes a precise question aimed at a named person; never fill it with an assumption.
+Perguntas são entregáveis. Cada lacuna vira uma pergunta precisa dirigida a uma pessoa nomeada; nunca a preencha com uma suposição.
 
-## Script format (prepare mode)
+## Formato do roteiro (modo preparar)
 
 ```
-# Elicitation script: <topic>
+# Roteiro de elicitação: <tema>
 
-## Stakeholders
-| Stakeholder | Role | Knows about | Wants | Concerns |
+## Partes interessadas
+| Parte interessada | Papel | Sabe sobre | Quer | Preocupações |
 
-## Session goal
-<What must be understood by the end.>
+## Objetivo da sessão
+<O que precisa estar entendido ao final.>
 
-## Questions
-### Context
+## Perguntas
+### Contexto
 1. ...
-### Flow
-### Rules
-### Exceptions and workarounds
-### Data
+### Fluxo
+### Regras
+### Exceções e contornos
+### Dados
 ### Volume
-### Outcome
+### Resultado
 
-## Artifacts to request
-- <forms, spreadsheets, reports, screens>
+## Artefatos a pedir
+- <formulários, planilhas, relatórios, telas>
 ```
 
-## Findings format
+## Formato dos achados
 
 ```
-# Elicitation findings: <topic>
+# Achados de elicitação: <tema>
 
-## Findings
-| # | Finding | Source | Nature (stated / observed / inferred) |
+## Achados
+| # | Achado | Fonte | Natureza (declarado / observado / inferido) |
 
-## Domain terms heard
-- <term>: <meaning in their words> — <who uses it>
+## Termos do domínio ouvidos
+- <termo>: <significado nas palavras deles> — <quem usa>
 
-## Exceptions and workarounds
-- <case> — <how it is handled today>
+## Exceções e contornos
+- <caso> — <como é tratado hoje>
 
-## Conflicts
-- <topic>: <version A, source> vs <version B, source>
+## Conflitos
+- <tema>: <versão A, fonte> vs <versão B, fonte>
 
-## Gaps and next questions
-- <what is still unknown> — ask <whom>
+## Lacunas e próximas perguntas
+- <o que ainda não se sabe> — perguntar a <quem>
 ```
 
-## Avoid
+## Evite
 
-- Talking about screens, tables, frameworks or architecture.
-- Accepting a requested solution without asking what problem it solves.
-- Presenting inferences as stated facts.
-- Questionnaires of 30 questions at once.
-- Resolving stakeholder conflicts on your own.
-- Stopping at the happy path.
+- Falar de telas, tabelas, frameworks ou arquitetura.
+- Aceitar uma solução pedida sem perguntar que problema ela resolve.
+- Apresentar inferências como fatos declarados.
+- Questionários com 30 perguntas de uma vez.
+- Resolver conflitos entre partes interessadas por conta própria.
+- Parar no caminho feliz.

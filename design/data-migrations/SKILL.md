@@ -1,88 +1,88 @@
 ---
 name: data-migrations
-description: Use when designing a relational schema or changing one in production: maps aggregates to tables, enforces invariants with constraints, derives indexes from query patterns, and plans zero-downtime migrations with a rollback per step.
+description: Use quando desenhar um esquema relacional ou alterá-lo em produção: mapeia agregados para tabelas, garante invariantes com constraints, deriva índices dos padrões de consulta e planeja migrações sem downtime com um rollback por passo.
 ---
 
-# Data Migrations
+# Migrações de Dados
 
-The schema is the longest-lived part of a system: code is replaced, data stays. This skill designs the schema from the domain model and plans changes so that the running application never sees a database it can't handle.
+O esquema é a parte mais longeva de um sistema: o código é substituído, os dados ficam. Esta skill desenha o esquema a partir do modelo de domínio e planeja as mudanças para que a aplicação em execução nunca encontre um banco com que não consiga lidar.
 
-The default output is a **schema and an ordered migration plan**. Write migration files only when the user asks for it, using the codebase's migration tool.
+A saída padrão é um **esquema e um plano de migração ordenado**. Escreva arquivos de migração só quando o usuário pedir, usando a ferramenta de migração do projeto.
 
-## Conventions
+## Convenções
 
-- Inputs: aggregates, value objects and invariants from `domain-modeling`; query patterns from `api-design`; retention and classification from `lgpd-compliance`.
-- Follow the codebase: its database, migration tool (Prisma Migrate, Drizzle Kit, TypeORM, Knex, `node-pg-migrate`, Flyway…), naming style and file layout. Never mix tools.
-- Default dialect is PostgreSQL. Say so when a feature is dialect-specific.
-- Unknown data volumes or traffic go to **Open questions**: they decide whether a step needs batching.
+- Entradas: agregados, objetos de valor e invariantes de `domain-modeling`; padrões de consulta de `api-design`; retenção e classificação de `lgpd-compliance`.
+- Siga o código existente: o banco, a ferramenta de migração (Prisma Migrate, Drizzle Kit, TypeORM, Knex, `node-pg-migrate`, Flyway…), o estilo de nomes e a organização dos arquivos. Nunca misture ferramentas.
+- O dialeto padrão é PostgreSQL. Diga quando um recurso é específico do dialeto.
+- Volumes de dados ou tráfego desconhecidos vão para **Perguntas em aberto**: eles decidem se um passo precisa de lotes.
 
-## From the domain model to tables
+## Do modelo de domínio às tabelas
 
-- **Aggregate** → one root table plus tables for inner entities, with a foreign key to the root and `ON DELETE CASCADE` only inside the aggregate. One aggregate is saved in one transaction.
-- **Between aggregates**: reference by ID. A foreign key is fine inside the same database; never cascade across aggregates.
-- **Value object** → columns on the owner's table (`period_start`, `period_end`), or a JSON column only when it is never queried by its parts.
-- **Invariants** the database can enforce become constraints: `NOT NULL`, `CHECK (period_end >= period_start)`, `UNIQUE`, foreign keys, exclusion constraints. The domain checks them too; the constraint is the last line of defense.
-- **Optimistic concurrency** (`ETag` in `api-design`) → a `version` column incremented on every update.
-- **Money**: `numeric(19,4)` plus a currency column. **Time**: `timestamptz` in UTC.
-- **Personal data**: mark the columns classified by `lgpd-compliance`; plan how retention deletes or anonymizes them.
+- **Agregado** → uma tabela raiz mais tabelas para as entidades internas, com chave estrangeira para a raiz e `ON DELETE CASCADE` só dentro do agregado. Um agregado é salvo numa transação.
+- **Entre agregados**: referência por ID. Uma chave estrangeira serve dentro do mesmo banco; nunca faça cascata entre agregados.
+- **Objeto de valor** → colunas na tabela do dono (`period_start`, `period_end`), ou uma coluna JSON só quando ele nunca é consultado pelas partes.
+- **Invariantes** que o banco consegue garantir viram constraints: `NOT NULL`, `CHECK (period_end >= period_start)`, `UNIQUE`, chaves estrangeiras, exclusion constraints. O domínio também as verifica; a constraint é a última linha de defesa.
+- **Concorrência otimista** (`ETag` em `api-design`) → uma coluna `version` incrementada a cada atualização.
+- **Dinheiro**: `numeric(19,4)` mais uma coluna de moeda. **Tempo**: `timestamptz` em UTC.
+- **Dados pessoais**: marque as colunas classificadas por `lgpd-compliance`; planeje como a retenção as exclui ou anonimiza.
 
-## Indexes
+## Índices
 
-- Derive from real query patterns (each list, filter and sort in `api-design`), not from guesses.
-- Primary keys and unique constraints are already indexed. Foreign keys are not in PostgreSQL: index them when you join or delete through them.
-- Composite index column order: equality columns first, then range/sort columns.
-- Every index slows writes. Each one names the query it serves.
+- Derive dos padrões de consulta reais (cada lista, filtro e ordenação em `api-design`), não de palpites.
+- Chaves primárias e constraints únicas já são indexadas. Chaves estrangeiras não são no PostgreSQL: indexe-as quando você faz join ou exclusão por elas.
+- Ordem das colunas num índice composto: colunas de igualdade primeiro, depois as de intervalo/ordenação.
+- Todo índice deixa as escritas mais lentas. Cada um nomeia a consulta que atende.
 
-## Zero-downtime changes: expand → migrate → contract
+## Mudanças sem downtime: expandir → migrar → contrair
 
-Old and new application versions run together during a deploy. Every step must work with both.
+As versões antiga e nova da aplicação rodam juntas durante um deploy. Todo passo precisa funcionar com as duas.
 
-1. **Expand**: add what the new code needs, backward compatible (new nullable column, new table, new index created concurrently).
-2. **Migrate**: deploy code that writes to old and new; backfill existing rows in batches; then switch reads to the new structure.
-3. **Contract**: after the old code is gone, remove the old column or table in a later release.
+1. **Expandir**: adicione o que o código novo precisa, de forma retrocompatível (coluna nova anulável, tabela nova, índice novo criado de forma concorrente).
+2. **Migrar**: implante código que escreve no antigo e no novo; preencha as linhas existentes em lotes; depois passe as leituras para a estrutura nova.
+3. **Contrair**: depois que o código antigo sumir, remova a coluna ou tabela antiga numa release posterior.
 
-Recipes:
+Receitas:
 
-| Change | Safe sequence |
+| Mudança | Sequência segura |
 |---|---|
-| Add a required column | Add nullable (or with a constant default) → backfill → `CHECK (col IS NOT NULL) NOT VALID` → `VALIDATE` → `SET NOT NULL` (PostgreSQL 12+ skips the full scan) |
-| Rename a column | Add new → dual-write → backfill → read new → drop old. Never `RENAME` with live traffic. |
-| Change a type | Same as rename, with a converted column |
-| Add an index | `CREATE INDEX CONCURRENTLY` (outside a transaction) |
-| Add a foreign key | `NOT VALID`, then `VALIDATE CONSTRAINT` |
-| Drop a column | Stop reading it → stop writing it → drop in a later release |
+| Adicionar uma coluna obrigatória | Adicionar anulável (ou com default constante) → preencher → `CHECK (col IS NOT NULL) NOT VALID` → `VALIDATE` → `SET NOT NULL` (o PostgreSQL 12+ pula a varredura completa) |
+| Renomear uma coluna | Adicionar a nova → escrita dupla → preencher → ler a nova → remover a antiga. Nunca `RENAME` com tráfego ativo. |
+| Mudar um tipo | Igual ao renomear, com uma coluna convertida |
+| Adicionar um índice | `CREATE INDEX CONCURRENTLY` (fora de uma transação) |
+| Adicionar uma chave estrangeira | `NOT VALID`, depois `VALIDATE CONSTRAINT` |
+| Remover uma coluna | Parar de ler → parar de escrever → remover numa release posterior |
 
-- Backfills run in batches of a bounded size, are idempotent and resumable, and never run inside the schema migration's transaction.
-- Set `lock_timeout` on migrations so a blocked `ALTER` fails fast instead of queueing all traffic behind it.
+- Os preenchimentos rodam em lotes de tamanho limitado, são idempotentes e retomáveis, e nunca rodam dentro da transação da migração de esquema.
+- Defina `lock_timeout` nas migrações para que um `ALTER` bloqueado falhe rápido em vez de enfileirar todo o tráfego atrás dele.
 
 ## Rollback
 
-Each step states its rollback. Expand steps roll back by dropping what they added. Contract steps destroy data: they have **no rollback** except a restore, so they run only after the new version is stable, and the plan says so.
+Cada passo declara o seu rollback. Passos de expansão se revertem removendo o que adicionaram. Passos de contração destroem dados: **não têm rollback** além de uma restauração, então só rodam depois que a versão nova estiver estável, e o plano diz isso.
 
-## Format
+## Formato
 
 ```
-## Schema
-<DDL or table list: columns, types, constraints, indexes (each with the query it serves)>
+## Esquema
+<DDL ou lista de tabelas: colunas, tipos, constraints, índices (cada um com a consulta que atende)>
 
-## Migration plan
-| # | Release | Step | Type (expand/migrate/contract) | Locks / duration risk | Rollback |
+## Plano de migração
+| # | Release | Passo | Tipo (expandir/migrar/contrair) | Locks / risco de duração | Rollback |
 |---|---|---|---|---|---|
 
-## Open questions
+## Perguntas em aberto
 ```
 
-## Next
+## Próximo
 
-- `testing`: integration tests run the migrations against a real database, and test the constraints that mirror invariants.
-- `architecture-decision-record` for database or migration-tool choices.
+- `testing`: os testes de integração rodam as migrações contra um banco real e testam as constraints que espelham invariantes.
+- `architecture-decision-record` para escolhas de banco ou de ferramenta de migração.
 
-## Avoid
+## Evite
 
-- One migration that changes schema and code in the same deploy in an incompatible way.
-- Editing a migration that already ran anywhere. Write a new one.
-- Backfilling millions of rows in one transaction.
-- Floats for money; timestamps without time zone.
-- Indexes without a query that needs them.
-- Cascading deletes across aggregates.
-- Dropping columns in the same release that stops using them.
+- Uma migração que muda esquema e código no mesmo deploy de forma incompatível.
+- Editar uma migração que já rodou em algum lugar. Escreva uma nova.
+- Preencher milhões de linhas numa transação só.
+- Floats para dinheiro; timestamps sem fuso horário.
+- Índices sem uma consulta que precise deles.
+- Exclusões em cascata entre agregados.
+- Remover colunas na mesma release que deixa de usá-las.

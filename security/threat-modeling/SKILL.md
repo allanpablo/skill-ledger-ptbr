@@ -1,87 +1,87 @@
 ---
 name: threat-modeling
-description: Use when designing or changing a system, feature or API that crosses a trust boundary: maps data flows, finds threats with STRIDE, rates their risk, and turns mitigations into requirements and test cases.
+description: Use quando desenhar ou alterar um sistema, funcionalidade ou API que atravessa uma fronteira de confiança: mapeia os fluxos de dados, encontra ameaças com STRIDE, avalia o risco e transforma as mitigações em requisitos e casos de teste.
 ---
 
-# Threat Modeling
+# Modelagem de Ameaças
 
-Asks four questions, in order: what are we building, what can go wrong, what are we going to do about it, and did we do a good job. It is done at design time, when a mitigation costs a line in a spec instead of a rewrite.
+Faz quatro perguntas, nesta ordem: o que estamos construindo, o que pode dar errado, o que vamos fazer a respeito e se fizemos um bom trabalho. É feita na fase de design, quando uma mitigação custa uma linha numa especificação em vez de uma reescrita.
 
-The default output is a **threat table with mitigations**. It is a design review, not a penetration test; it ends with what still needs verification.
+A saída padrão é uma **tabela de ameaças com mitigações**. É uma revisão de design, não um teste de invasão; termina com o que ainda precisa de verificação.
 
-## Conventions
+## Convenções
 
-- Inputs: actors and `RF-NN` / `RNF-NN` from `requirements-gathering`; endpoints and auth rules from `api-design`; data classification from `lgpd-compliance`; ADRs for architecture.
-- Mitigations become requirements (`RNF-NN`, new IDs only through `requirements-gathering`) and test cases for `testing`.
-- Scope: one feature or change at a time. A whole-system model is only for the first pass or a major redesign.
-- Do not invent attackers' capabilities or incidents. Unknowns (hosting, network exposure, third-party guarantees) go to **Open questions**.
+- Entradas: atores e `RF-NN` / `RNF-NN` de `requirements-gathering`; endpoints e regras de autorização de `api-design`; classificação de dados de `lgpd-compliance`; ADRs de arquitetura.
+- As mitigações viram requisitos (`RNF-NN`, IDs novos só via `requirements-gathering`) e casos de teste para `testing`.
+- Escopo: uma funcionalidade ou mudança por vez. Um modelo do sistema inteiro só na primeira passada ou num redesenho grande.
+- Não invente capacidades de atacantes nem incidentes. Incógnitas (hospedagem, exposição de rede, garantias de terceiros) vão para **Perguntas em aberto**.
 
-## Process
+## Processo
 
-### 1. Model the system
-Draw a data-flow diagram (Mermaid or a list) with:
-- **External entities**: users, admins, third-party systems.
-- **Processes**: services, jobs, functions.
-- **Data stores**: databases, caches, queues, buckets, logs.
-- **Data flows** between them, labeled with what travels (credentials, personal data, payments).
-- **Trust boundaries**: where privilege or ownership changes (internet → API, API → database, your system → vendor).
+### 1. Modelar o sistema
+Desenhe um diagrama de fluxo de dados (Mermaid ou uma lista) com:
+- **Entidades externas**: usuários, administradores, sistemas de terceiros.
+- **Processos**: serviços, jobs, funções.
+- **Armazenamentos de dados**: bancos, caches, filas, buckets, logs.
+- **Fluxos de dados** entre eles, rotulados com o que trafega (credenciais, dados pessoais, pagamentos).
+- **Fronteiras de confiança**: onde o privilégio ou a propriedade muda (internet → API, API → banco, seu sistema → fornecedor).
 
-Threats live where flows cross boundaries. Mark those flows.
+As ameaças moram onde os fluxos cruzam fronteiras. Marque esses fluxos.
 
-### 2. Find threats with STRIDE
+### 2. Encontrar ameaças com STRIDE
 
-| Threat | Violates | Ask | Typical mitigation |
+| Ameaça | Viola | Pergunta | Mitigação típica |
 |---|---|---|---|
-| **S**poofing | Authentication | Can someone pretend to be another user or service? | Strong auth, MFA, mTLS, signed tokens with short expiry |
-| **T**ampering | Integrity | Can data be changed in transit or at rest? | TLS, input validation, signatures, constraints, least-privilege writes |
-| **R**epudiation | Non-repudiation | Can someone deny an action we can't prove? | Audit log with actor, time and object, append-only |
-| **I**nformation disclosure | Confidentiality | Can data reach someone who shouldn't see it? | Object-level authorization, encryption, minimal responses, no secrets or personal data in logs |
-| **D**enial of service | Availability | Can someone exhaust a resource? | Rate limits, size limits, timeouts, quotas, pagination limits |
-| **E**levation of privilege | Authorization | Can someone gain rights they shouldn't have? | Server-side checks on every request, deny by default, no mass assignment |
+| **S**poofing (falsificação de identidade) | Autenticação | Alguém consegue se passar por outro usuário ou serviço? | Autenticação forte, MFA, mTLS, tokens assinados com expiração curta |
+| **T**ampering (adulteração) | Integridade | Os dados podem ser alterados em trânsito ou em repouso? | TLS, validação de entrada, assinaturas, constraints, escrita com privilégio mínimo |
+| **R**epudiation (repúdio) | Não repúdio | Alguém pode negar uma ação que não conseguimos provar? | Log de auditoria com ator, horário e objeto, somente acréscimo |
+| **I**nformation disclosure (vazamento de informação) | Confidencialidade | Os dados podem chegar a quem não deveria vê-los? | Autorização no nível do objeto, criptografia, respostas mínimas, nada de segredos ou dados pessoais nos logs |
+| **D**enial of service (negação de serviço) | Disponibilidade | Alguém consegue esgotar um recurso? | Limites de taxa e de tamanho, timeouts, cotas, limites de paginação |
+| **E**levation of privilege (elevação de privilégio) | Autorização | Alguém consegue obter direitos que não deveria ter? | Verificações no servidor a cada requisição, negar por padrão, nada de atribuição em massa |
 
-Apply per element: external entities (S, R), processes (all six), data stores (T, I, D, and R for logs), data flows (T, I, D). Also check the usual suspects: broken object-level authorization (IDOR), injection, SSRF, secrets in code or logs, dependency vulnerabilities, and insecure defaults.
+Aplique por elemento: entidades externas (S, R), processos (os seis), armazenamentos (T, I, D, e R para logs), fluxos de dados (T, I, D). Verifique também os suspeitos de sempre: autorização quebrada no nível do objeto (IDOR), injeção, SSRF, segredos no código ou nos logs, vulnerabilidades de dependências e padrões inseguros.
 
-### 3. Rate the risk
-Likelihood (low/medium/high) × impact (low/medium/high), with one line of reasoning. Impact on personal data follows `lgpd-compliance` (sensitive data raises impact).
+### 3. Avaliar o risco
+Probabilidade (baixa/média/alta) × impacto (baixo/médio/alto), com uma linha de justificativa. O impacto sobre dados pessoais segue `lgpd-compliance` (dados sensíveis elevam o impacto).
 
-### 4. Decide
-Per threat: **mitigate**, **eliminate** (remove the feature or data), **transfer** (to a vendor, with the contract stated), or **accept**. An accepted risk needs an owner and a review date, and may deserve an ADR.
+### 4. Decidir
+Por ameaça: **mitigar**, **eliminar** (remover a funcionalidade ou o dado), **transferir** (para um fornecedor, com o contrato declarado) ou **aceitar**. Um risco aceito precisa de um dono e de uma data de revisão, e pode merecer um ADR.
 
-### 5. Validate
-Each mitigation has a verification: a test case, a configuration check, or a review item. A mitigation with no verification is a hope.
+### 5. Validar
+Cada mitigação tem uma verificação: um caso de teste, uma checagem de configuração ou um item de revisão. Uma mitigação sem verificação é uma esperança.
 
-## Format
+## Formato
 
 ```
-## Scope
-<feature/change, in one paragraph; what is out of scope>
+## Escopo
+<funcionalidade/mudança, em um parágrafo; o que está fora do escopo>
 
-## Data-flow diagram
-<mermaid or list; trust boundaries marked>
+## Diagrama de fluxo de dados
+<mermaid ou lista; fronteiras de confiança marcadas>
 
-## Threats
-| ID | Element / flow | STRIDE | Threat | Likelihood | Impact | Decision | Mitigation | Verification |
+## Ameaças
+| ID | Elemento / fluxo | STRIDE | Ameaça | Probabilidade | Impacto | Decisão | Mitigação | Verificação |
 |---|---|---|---|---|---|---|---|---|
-| T-01 | Internet → API: GET /orders/{id} | I | User reads another user's order by changing the ID | High | High | Mitigate | Object-level check on owner | Test: other user's ID returns 404 |
+| T-01 | Internet → API: GET /orders/{id} | I | Usuário lê o pedido de outro trocando o ID | Alta | Alto | Mitigar | Verificação de dono no nível do objeto | Teste: ID de outro usuário devolve 404 |
 
-## Accepted risks
-| ID | Owner | Reason | Review on |
+## Riscos aceitos
+| ID | Dono | Motivo | Revisar em |
 
-## Open questions
+## Perguntas em aberto
 ```
 
-## Next
+## Próximo
 
-- `requirements-gathering` records mitigations as `RNF-NN`.
-- `testing` gets one case per verification.
-- `observability` logs and alerts on the attacks you mitigated (auth failures, rate-limit hits).
-- `architecture-decision-record` for accepted risks and security architecture choices.
+- `requirements-gathering` registra as mitigações como `RNF-NN`.
+- `testing` recebe um caso por verificação.
+- `observability` registra e alerta sobre os ataques que você mitigou (falhas de autenticação, acionamentos do limite de taxa).
+- `architecture-decision-record` para riscos aceitos e escolhas de arquitetura de segurança.
 
-## Avoid
+## Evite
 
-- Listing generic threats without tying them to an element of this system.
-- Mitigations without verification.
-- Treating client-side checks as security.
-- Accepting risk without an owner.
-- Rating everything high. If everything is critical, nothing is prioritized.
-- Recommending a tool or product as the mitigation instead of the control it provides.
+- Listar ameaças genéricas sem ligá-las a um elemento deste sistema.
+- Mitigações sem verificação.
+- Tratar verificações do lado do cliente como segurança.
+- Aceitar risco sem um dono.
+- Avaliar tudo como alto. Se tudo é crítico, nada é priorizado.
+- Recomendar uma ferramenta ou produto como mitigação em vez do controle que ele oferece.

@@ -1,119 +1,119 @@
 ---
 name: requirements-gathering
-description: Use when turning ideas, elicitation findings or documents into a structured requirements specification: scope, actors, functional requirements with acceptance criteria, business rules, measurable non-functional requirements, glossary and priorities.
+description: Use quando transformar ideias, achados de elicitação ou documentos numa especificação de requisitos estruturada: escopo, atores, requisitos funcionais com critérios de aceite, regras de negócio, requisitos não funcionais mensuráveis, glossário e prioridades.
 ---
 
-# Requirements Gathering
+# Levantamento de Requisitos
 
-Consolidates what is known about a system into a short, verifiable requirements specification. Input: an idea, elicitation findings (`requirements-elicitation` skill), existing documents or a legacy system. Output: the specification that `domain-modeling` consumes.
+Consolida o que se sabe sobre um sistema numa especificação de requisitos curta e verificável. Entrada: uma ideia, achados de elicitação (skill `requirements-elicitation`), documentos existentes ou um sistema legado. Saída: a especificação que `domain-modeling` consome.
 
-The specification is a working list, not literature. Detail only what is uncertain and close to being built; the long term stays as direction.
+A especificação é uma lista de trabalho, não literatura. Detalhe só o que é incerto e está perto de ser construído; o longo prazo fica como direção.
 
-The specification is done when a developer can implement it without guessing and a tester can verify it without interpreting.
+A especificação está pronta quando um desenvolvedor consegue implementá-la sem adivinhar e um testador consegue verificá-la sem interpretar.
 
-## Conventions
+## Convenções
 
-- Terms as pt-br followed by en-us: Requisito Funcional (Functional Requirement), Regra de Negócio (Business Rule), Requisito Não Funcional (Non-Functional Requirement), Critério de Aceite (Acceptance Criterion), Ator (Actor), Parte Interessada (Stakeholder), Escopo (Scope), Linguagem Ubíqua (Ubiquitous Language).
-- IDs: `RF-NN` (functional), `RN-NN` (business rule), `RNF-NN` (non-functional). Never reuse an ID; mark removed items as removed.
-- Write in the stakeholders' vocabulary.
+- Termos em pt-BR seguidos do en-US: Requisito Funcional (Functional Requirement), Regra de Negócio (Business Rule), Requisito Não Funcional (Non-Functional Requirement), Critério de Aceite (Acceptance Criterion), Ator (Actor), Parte Interessada (Stakeholder), Escopo (Scope), Linguagem Ubíqua (Ubiquitous Language).
+- IDs: `RF-NN` (funcional), `RN-NN` (regra de negócio), `RNF-NN` (não funcional). Nunca reutilize um ID; marque itens removidos como removidos.
+- Escreva no vocabulário das partes interessadas.
 
-## Core principle
+## Princípio central
 
-A requirement describes **what** and **why**, never **how**. "The nurse must see the patient's diet before ordering" is a requirement; "show a diet badge on the order screen" is a solution. If the input brings a solution, record the problem behind it and keep the solution as a note.
+Um requisito descreve **o quê** e **por quê**, nunca **como**. "A enfermeira precisa ver a dieta do paciente antes de fazer o pedido" é um requisito; "mostrar um selo de dieta na tela de pedido" é uma solução. Se a entrada trouxer uma solução, registre o problema por trás dela e mantenha a solução como nota.
 
-Specify exactly what is needed: not above it (solutions, design decisions) and not below it (gaps the implementer must fill by guessing).
+Especifique exatamente o necessário: nem acima (soluções, decisões de design) nem abaixo (lacunas que quem implementa terá de preencher adivinhando).
 
-## Quality of each item
+## Qualidade de cada item
 
-Every requirement and rule must be:
-- **Atomic**: one need per item.
-- **Verifiable**: checkable by a test, a metric or an observable behavior; it has acceptance criteria or an example. If it can't be checked, it is a wish, not a requirement: rewrite it or discard it.
-- **Sourced**: who said it or where it came from.
-- **Unambiguous**: ambiguity is a defect. If it can be read two ways, rewrite it until only one reading remains. No "fast", "easy", "flexible", "user-friendly", "etc.", "and/or" without definition.
-- **Complete**: covers the edge cases, not just the happy path.
+Todo requisito e regra precisa ser:
+- **Atômico**: uma necessidade por item.
+- **Verificável**: checável por um teste, uma métrica ou um comportamento observável; tem critérios de aceite ou um exemplo. Se não dá para checar, é um desejo, não um requisito: reescreva ou descarte.
+- **Com fonte**: quem disse ou de onde veio.
+- **Sem ambiguidade**: ambiguidade é defeito. Se dá para ler de duas formas, reescreva até sobrar uma leitura só. Nada de "rápido", "fácil", "flexível", "amigável", "etc.", "e/ou" sem definição.
+- **Completo**: cobre os casos de borda, não só o caminho feliz.
 
-Items that fail these checks go to **Open questions**, not into the list.
+Itens que falham nessas verificações vão para **Perguntas em aberto**, não para a lista.
 
-## Process
+## Processo
 
-### 1. Goal and context
-One paragraph: what problem is solved, for whom, and how success is recognized. Without it, nothing can be prioritized.
+### 1. Objetivo e contexto
+Um parágrafo: que problema é resolvido, para quem, e como o sucesso é reconhecido. Sem isso, nada pode ser priorizado.
 
-### 2. Actors and stakeholders
-Who interacts with the system (actors) and who is affected by it (stakeholders). Include external systems as actors.
+### 2. Atores e partes interessadas
+Quem interage com o sistema (atores) e quem é afetado por ele (partes interessadas). Inclua sistemas externos como atores.
 
-### 3. Scope
-Scope is a contract. Explicit **in** and **out** lists. "Out" prevents silent scope growth and is as important as "in".
+### 3. Escopo
+Escopo é um contrato. Listas explícitas de **dentro** e **fora**. O "fora" impede o crescimento silencioso do escopo e é tão importante quanto o "dentro".
 
-### 4. Functional requirements
-Short statements: `<Actor> must be able to <action> so that <goal>`. For each one, 1–4 acceptance criteria as Given/When/Then or concrete examples. The criteria cover failure modes, invalid or unexpected inputs and limits, not only the happy path; a requirement with happy-path criteria only is incomplete.
+### 4. Requisitos funcionais
+Frases curtas: `<Ator> precisa conseguir <ação> para <objetivo>`. Para cada um, 1–4 critérios de aceite em Dado/Quando/Então ou exemplos concretos. Os critérios cobrem modos de falha, entradas inválidas ou inesperadas e limites, não só o caminho feliz; um requisito só com critérios de caminho feliz está incompleto.
 
-### 5. Business rules
-Separate from functional requirements: the rules that govern the domain regardless of screens (limits, eligibility, calculations, deadlines, states, who may do what). State each rule with an example. Rules that vary or may change are flagged as **variable**: they will become Policies in `domain-modeling`.
+### 5. Regras de negócio
+Separadas dos requisitos funcionais: as regras que governam o domínio independentemente das telas (limites, elegibilidade, cálculos, prazos, estados, quem pode fazer o quê). Enuncie cada regra com um exemplo. Regras que variam ou podem mudar são marcadas como **variáveis**: virarão Políticas em `domain-modeling`.
 
-### 6. Non-functional requirements
-Only measurable ones, and only those that matter here: performance (latency at a stated volume), availability, security, auditability, data retention, compliance (personal data → flag for `lgpd-compliance`), integrations, accessibility. A non-functional requirement without a number or a verifiable condition goes to open questions.
+### 6. Requisitos não funcionais
+Só os mensuráveis, e só os que importam aqui: desempenho (latência num volume declarado), disponibilidade, segurança, auditabilidade, retenção de dados, compliance (dados pessoais → sinalize para `lgpd-compliance`), integrações, acessibilidade. Um requisito não funcional sem número ou condição verificável vai para perguntas em aberto.
 
-### 7. Glossary
-Domain terms with their meaning and the context where they apply. It seeds the ubiquitous language. When one term has two meanings, record both: it signals two bounded contexts.
+### 7. Glossário
+Termos do domínio com seu significado e o contexto em que se aplicam. É a semente da linguagem ubíqua. Quando um termo tem dois significados, registre os dois: isso sinaliza dois contextos delimitados.
 
-### 8. Priority
-MoSCoW per functional requirement: **Must** (without it the system has no purpose), **Should**, **Could**, **Won't (now)**. Few Musts. If everything is a Must, ask what would be cut if the deadline halved.
+### 8. Prioridade
+MoSCoW por requisito funcional: **Must** (sem ele o sistema não tem razão de existir), **Should**, **Could**, **Won't (agora)**. Poucos Musts. Se tudo é Must, pergunte o que seria cortado se o prazo caísse pela metade.
 
-### 9. Assumptions and open questions
-What was assumed without confirmation, and what must still be asked, of whom. Unknowns are listed, never filled in with guesses. When key information is missing, a precise, targeted list of questions is the deliverable; prefer it over a specification built on assumptions.
+### 9. Suposições e perguntas em aberto
+O que foi suposto sem confirmação e o que ainda precisa ser perguntado, e a quem. Incógnitas são listadas, nunca preenchidas com palpites. Quando faltar informação-chave, uma lista precisa e direcionada de perguntas é o entregável; prefira-a a uma especificação construída sobre suposições.
 
-### 10. Handoff
-Note what goes where: business rules and glossary → `domain-modeling`; acceptance criteria → `testing` (plus the language skill, e.g. `ts-testing`); personal data → `lgpd-compliance`; technical uncertainties → `technical-spike`.
+### 10. Encaminhamento
+Anote o que vai para onde: regras de negócio e glossário → `domain-modeling`; critérios de aceite → `testing` (mais a skill da linguagem, por exemplo `ts-testing`); dados pessoais → `lgpd-compliance`; incertezas técnicas → `technical-spike`.
 
-## Output format
+## Formato de saída
 
 ```
-# Requirements: <system or feature>
+# Requisitos: <sistema ou funcionalidade>
 
-## Goal
-<problem, for whom, success criterion>
+## Objetivo
+<problema, para quem, critério de sucesso>
 
-## Actors
-| Actor | Description |
+## Atores
+| Ator | Descrição |
 
-## Scope
-- In: ...
-- Out: ...
+## Escopo
+- Dentro: ...
+- Fora: ...
 
-## Functional requirements
-### RF-01 — <short title> [Must]
-<Actor> must be able to <action> so that <goal>.
-Source: <...>
-Acceptance criteria:
-- Given ... When ... Then ...
+## Requisitos funcionais
+### RF-01 — <título curto> [Must]
+<Ator> precisa conseguir <ação> para <objetivo>.
+Fonte: <...>
+Critérios de aceite:
+- Dado ... Quando ... Então ...
 
-## Business rules
-| ID | Rule | Example | Variable? | Source |
+## Regras de negócio
+| ID | Regra | Exemplo | Variável? | Fonte |
 
-## Non-functional requirements
-| ID | Requirement | Measure / condition | Source |
+## Requisitos não funcionais
+| ID | Requisito | Medida / condição | Fonte |
 
-## Glossary
-| Term | Meaning | Context |
+## Glossário
+| Termo | Significado | Contexto |
 
-## Assumptions and open questions
-- <item> — ask <whom>
+## Suposições e perguntas em aberto
+- <item> — perguntar a <quem>
 
-## Handoff
-- domain-modeling: RN-..., glossary
-- testing: acceptance criteria of RF-...
-- lgpd-compliance: <personal data involved>
-- technical-spike: <uncertainties>
+## Encaminhamento
+- domain-modeling: RN-..., glossário
+- testing: critérios de aceite de RF-...
+- lgpd-compliance: <dados pessoais envolvidos>
+- technical-spike: <incertezas>
 ```
 
-## Avoid
+## Evite
 
-- Solutions written as requirements (screens, tables, technologies).
-- Use-case documents of dozens of pages.
-- Detailing the far future.
-- Vague non-functional requirements ("the system must be fast").
-- Keeping wishes (untestable statements) as requirements.
-- Happy-path-only acceptance criteria.
-- Business rules hidden inside functional requirements.
-- Filling gaps with invented rules.
+- Soluções escritas como requisitos (telas, tabelas, tecnologias).
+- Documentos de casos de uso com dezenas de páginas.
+- Detalhar o futuro distante.
+- Requisitos não funcionais vagos ("o sistema precisa ser rápido").
+- Manter desejos (afirmações não testáveis) como requisitos.
+- Critérios de aceite só de caminho feliz.
+- Regras de negócio escondidas dentro de requisitos funcionais.
+- Preencher lacunas com regras inventadas.

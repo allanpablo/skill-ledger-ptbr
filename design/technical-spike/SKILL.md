@@ -1,97 +1,97 @@
 ---
 name: technical-spike
-description: Use when a technical uncertainty is too costly to commit to blindly: plans a time-boxed proof of concept with a question, success criteria and a decision, and records the outcome.
+description: Use quando uma incerteza técnica é cara demais para assumir às cegas: planeja uma prova de conceito com tempo limitado, uma pergunta, critérios de sucesso e uma decisão, e registra o resultado.
 ---
 
-# Technical Spike (Proof of Concept)
+# Spike Técnico (Prova de Conceito)
 
-A spike is a short, time-boxed experiment that buys certainty before committing to something expensive. Its product is a **decision backed by evidence**, not production code.
+Um spike é um experimento curto, com tempo limitado, que compra certeza antes de assumir algo caro. Seu produto é uma **decisão apoiada em evidência**, não código de produção.
 
-Paying a few days to discard a bad idea is insurance against spending months on it.
+Pagar alguns dias para descartar uma ideia ruim é um seguro contra gastar meses nela.
 
-## When to run one
+## Quando fazer
 
-- A technical choice with high cost of reversal and nobody on the team has done it before (new database, framework, integration, architecture style).
-- A performance, scale or feasibility doubt that discussion cannot settle.
-- Several competing options and the team keeps debating instead of deciding.
+- Uma escolha técnica com alto custo de reversão que ninguém do time já fez (banco de dados novo, framework, integração, estilo de arquitetura).
+- Uma dúvida de desempenho, escala ou viabilidade que a discussão não resolve.
+- Várias opções concorrentes e o time continua debatendo em vez de decidir.
 
-Do not spike what the team already knows how to do. Do it.
+Não faça spike do que o time já sabe fazer. Faça.
 
-## Rules
+## Regras
 
-- **One question per spike**, answerable with yes/no or a choice between options.
-- **Fixed time box**: from 1–2 days up to one week at most. When it ends, the spike ends, finished or not.
-- **Success and failure criteria defined before starting.** Otherwise the result gets reinterpreted to fit whatever was built.
-- **Throwaway by default**: a separate branch, never merged as is. Whatever is kept is rewritten properly in the main line, with tests.
-- **Minimal scope**: only what is needed to answer the question. No UI polish, no error handling beyond what the question requires, no generalization.
-- **Evidence over impressions**: measurements, a working path, a reproduced limitation, code that shows the integration actually works.
-- **An inconclusive result is a result.** Record what was learned and decide: discard, or run one more spike with a new, narrower question. Never silently extend the time box.
+- **Uma pergunta por spike**, respondível com sim/não ou com a escolha entre opções.
+- **Tempo fixo**: de 1–2 dias até uma semana no máximo. Quando acaba, o spike acaba, terminado ou não.
+- **Critérios de sucesso e de fracasso definidos antes de começar.** Do contrário, o resultado é reinterpretado para caber no que foi construído.
+- **Descartável por padrão**: um branch separado, nunca mesclado como está. O que for mantido é reescrito direito na linha principal, com testes.
+- **Escopo mínimo**: só o necessário para responder à pergunta. Sem polimento de UI, sem tratamento de erro além do que a pergunta exige, sem generalização.
+- **Evidência acima de impressão**: medições, um caminho funcionando, uma limitação reproduzida, código mostrando que a integração de fato funciona.
+- **Um resultado inconclusivo é um resultado.** Registre o que se aprendeu e decida: descartar, ou fazer mais um spike com uma pergunta nova e mais estreita. Nunca estenda o tempo em silêncio.
 
-## Process
+## Processo
 
-1. **Frame the question.** What exactly must be known to decide? What decision depends on it?
-2. **Define criteria.** What result means "adopt", what means "discard". Include measurable thresholds when relevant (latency, throughput, memory, lines of glue code, setup time).
-3. **Set the time box and scope.** What is in, what is explicitly out.
-4. **Run it.** Build only the critical path. Note surprises as they happen.
-5. **Report findings** against the criteria, with evidence.
-6. **Decide**: adopt, discard, or a new narrower spike. If adopted or rejected and the decision is significant, record it as an ADR (`architecture-decision-record` skill).
+1. **Enquadre a pergunta.** O que exatamente precisa ser sabido para decidir? Que decisão depende disso?
+2. **Defina os critérios.** Que resultado significa "adotar" e qual significa "descartar". Inclua limites mensuráveis quando fizer sentido (latência, vazão, memória, linhas de código de cola, tempo de setup).
+3. **Defina o tempo e o escopo.** O que está dentro e o que está explicitamente fora.
+4. **Execute.** Construa só o caminho crítico. Anote as surpresas na hora em que acontecem.
+5. **Relate os achados** contra os critérios, com evidência.
+6. **Decida**: adotar, descartar, ou um spike novo e mais estreito. Se adotado ou rejeitado e a decisão for relevante, registre-a como ADR (skill `architecture-decision-record`).
 
-## Plan format
+## Formato do plano
 
 ```
-# Spike: <short title>
+# Spike: <título curto>
 
-- Question: <the single question>
-- Decision it unblocks: <what will be decided with the answer>
-- Time box: <N days, start–end>
+- Pergunta: <a pergunta única>
+- Decisão que destrava: <o que será decidido com a resposta>
+- Tempo: <N dias, início–fim>
 - Branch: spike/<slug>
 
-## Hypothesis
-<What we expect to find.>
+## Hipótese
+<O que esperamos encontrar.>
 
-## Success criteria
-- <measurable or observable condition>
+## Critérios de sucesso
+- <condição mensurável ou observável>
 
-## Failure criteria
-- <condition that means discard>
+## Critérios de fracasso
+- <condição que significa descartar>
 
-## Scope
-- In: <...>
-- Out: <...>
+## Escopo
+- Dentro: <...>
+- Fora: <...>
 
-## Risks / assumptions
+## Riscos / suposições
 - <...>
 ```
 
-## Report format
+## Formato do relatório
 
 ```
-# Spike result: <short title>
+# Resultado do spike: <título curto>
 
-- Outcome: <Adopt | Discard | Inconclusive → new spike>
-- Time spent: <actual vs time box>
+- Resultado: <Adotar | Descartar | Inconclusivo → novo spike>
+- Tempo gasto: <real vs. previsto>
 
-## Findings
-- <finding> — evidence: <measurement, link, reproduction>
+## Achados
+- <achado> — evidência: <medição, link, reprodução>
 
-## Against the criteria
-| Criterion | Result | Met? |
+## Contra os critérios
+| Critério | Resultado | Atendido? |
 
-## Surprises
-- <what was not expected>
+## Surpresas
+- <o que não era esperado>
 
-## Recommendation
-<What to do next. If adopting: what must be rebuilt properly and what the spike code must not be reused for.>
+## Recomendação
+<O que fazer em seguida. Se for adotar: o que precisa ser reconstruído direito e para que o código do spike não deve ser reaproveitado.>
 
 ## ADR
-<NNNN, or "not needed" and why>
+<NNNN, ou "não necessário" e por quê>
 ```
 
-## Avoid
+## Evite
 
-- Spikes without a question ("let's play with X").
-- Criteria defined after seeing the results.
-- Merging spike code into the main branch.
-- Extending the time box instead of reframing the question.
-- Generalizing or polishing inside the spike.
-- Running several questions in one spike and answering none clearly.
+- Spikes sem pergunta ("vamos brincar com X").
+- Critérios definidos depois de ver os resultados.
+- Mesclar código de spike no branch principal.
+- Estender o tempo em vez de reformular a pergunta.
+- Generalizar ou polir dentro do spike.
+- Fazer várias perguntas num spike e não responder nenhuma com clareza.

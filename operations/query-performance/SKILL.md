@@ -1,83 +1,83 @@
 ---
 name: query-performance
-description: Use when a SQL query is slow or a database is under load: reads EXPLAIN ANALYZE plans, finds the cause (missing indexes, bad estimates, non-sargable predicates, N+1, offset pagination), and proposes ranked indexes and rewrites with verification.
+description: Use quando uma consulta SQL está lenta ou um banco está sob carga: lê planos de EXPLAIN ANALYZE, encontra a causa (índices faltando, estimativas ruins, predicados não sargáveis, N+1, paginação por offset) e propõe índices e reescritas ordenados, com verificação.
 ---
 
-# Query Performance
+# Desempenho de Consultas
 
-A slow query is a plan problem until proven otherwise. The plan shows what the database actually did. Guessing indexes without reading it adds write cost and often doesn't help.
+Uma consulta lenta é um problema de plano até prova em contrário. O plano mostra o que o banco de fato fez. Adivinhar índices sem lê-lo aumenta o custo de escrita e muitas vezes não ajuda.
 
-The default output is a **diagnosis and ranked fixes**. Create indexes or change code only when the user asks for it, and create indexes through `data-migrations`.
+A saída padrão é um **diagnóstico e correções ordenadas**. Crie índices ou altere código só quando o usuário pedir, e crie índices via `data-migrations`.
 
-## Conventions
+## Convenções
 
-- Default dialect is PostgreSQL. Name the dialect when advice is specific to it.
-- Inputs: the query (with real parameter values), the plan, the schema and indexes (from `data-migrations`), table sizes, and how often the query runs (from `observability` or `pg_stat_statements`).
-- Never run `EXPLAIN ANALYZE` on writes (`INSERT`/`UPDATE`/`DELETE`) in production. It executes them. Use a transaction with `ROLLBACK`, or a copy.
+- O dialeto padrão é PostgreSQL. Nomeie o dialeto quando o conselho for específico dele.
+- Entradas: a consulta (com valores reais dos parâmetros), o plano, o esquema e os índices (de `data-migrations`), o tamanho das tabelas e com que frequência a consulta roda (de `observability` ou `pg_stat_statements`).
+- Nunca rode `EXPLAIN ANALYZE` em escritas (`INSERT`/`UPDATE`/`DELETE`) em produção. Ele as executa. Use uma transação com `ROLLBACK`, ou uma cópia.
 
-## Gather
+## Reúna
 
-1. The query with realistic parameters, not placeholders.
-2. `EXPLAIN (ANALYZE, BUFFERS, VERBOSE)` on data of production size. A plan from a 100-row dev database tells nothing.
-3. `\d+ <table>` for columns and indexes; row counts.
-4. Frequency × duration from `pg_stat_statements`: a 5 ms query run 10,000 times a minute matters more than a 2 s monthly report.
+1. A consulta com parâmetros realistas, não placeholders.
+2. `EXPLAIN (ANALYZE, BUFFERS, VERBOSE)` sobre dados do tamanho da produção. Um plano de um banco de desenvolvimento com 100 linhas não diz nada.
+3. `\d+ <tabela>` para colunas e índices; quantidade de linhas.
+4. Frequência × duração do `pg_stat_statements`: uma consulta de 5 ms rodando 10.000 vezes por minuto importa mais do que um relatório mensal de 2 s.
 
-## Read the plan
+## Leia o plano
 
-Read bottom-up; find the node where most time goes (`actual time` × `loops`).
+Leia de baixo para cima; encontre o nó onde vai a maior parte do tempo (`actual time` × `loops`).
 
-| Signal | Likely cause |
+| Sinal | Causa provável |
 |---|---|
-| `rows=` estimate off from `actual rows` by 10× or more | Stale or insufficient statistics; correlated columns |
-| `Seq Scan` with a selective filter on a large table | Missing index, or a predicate the index can't use |
-| `Rows Removed by Filter` large | Index on the wrong columns, or no index |
-| `Nested Loop` with many `loops` over a large inner side | Bad estimate; missing index on the join key |
-| `Sort` / `Hash` with `external merge` or `Disk:` | `work_mem` too small, or sorting more rows than needed |
-| `Buffers: read` high vs `hit` | Cold cache or too much data touched |
-| `Index Scan` then many heap fetches | Covering index (`INCLUDE`) could allow an `Index Only Scan` |
-| Long time in `Limit` over `Offset` | Offset pagination scanning skipped rows |
+| Estimativa `rows=` diferente de `actual rows` em 10× ou mais | Estatísticas desatualizadas ou insuficientes; colunas correlacionadas |
+| `Seq Scan` com filtro seletivo numa tabela grande | Índice faltando, ou um predicado que o índice não consegue usar |
+| `Rows Removed by Filter` grande | Índice nas colunas erradas, ou nenhum índice |
+| `Nested Loop` com muitos `loops` sobre um lado interno grande | Estimativa ruim; índice faltando na chave do join |
+| `Sort` / `Hash` com `external merge` ou `Disk:` | `work_mem` pequeno demais, ou ordenando mais linhas que o necessário |
+| `Buffers: read` alto vs. `hit` | Cache frio ou dados demais tocados |
+| `Index Scan` seguido de muitas leituras do heap | Um índice de cobertura (`INCLUDE`) permitiria um `Index Only Scan` |
+| Muito tempo em `Limit` sobre `Offset` | Paginação por offset varrendo as linhas puladas |
 
-## Common causes and fixes
+## Causas comuns e correções
 
-- **Missing index**: composite index with equality columns first, then range/sort columns. Partial index (`WHERE status = 'open'`) when queries target a small subset.
-- **Non-sargable predicate**: functions or casts on the column (`WHERE lower(email) = …`, `WHERE created_at::date = …`), leading wildcard `LIKE '%x'`, implicit type mismatch. Rewrite, or use an expression index.
-- **Stale statistics**: `ANALYZE <table>`; raise the statistics target on skewed columns; extended statistics for correlated columns.
-- **N+1**: one query per row from application code. Batch with `IN`/`ANY($1)` or a join. Detected in traces, not in single plans.
-- **Offset pagination**: switch to keyset (`WHERE (created_at, id) < ($1, $2) ORDER BY created_at DESC, id DESC LIMIT n`), in line with cursor pagination in `api-design`.
-- **Too much data**: `SELECT *` on wide rows, missing `LIMIT`, aggregates over the whole history. Select the columns needed; pre-aggregate if it's a report.
-- **`OR` across columns** blocking index use: rewrite as `UNION ALL`.
-- **Correlated subqueries**: rewrite as joins or `LATERAL`.
+- **Índice faltando**: índice composto com as colunas de igualdade primeiro, depois as de intervalo/ordenação. Índice parcial (`WHERE status = 'open'`) quando as consultas miram um subconjunto pequeno.
+- **Predicado não sargável**: funções ou casts sobre a coluna (`WHERE lower(email) = …`, `WHERE created_at::date = …`), curinga no início `LIKE '%x'`, divergência implícita de tipo. Reescreva, ou use um índice de expressão.
+- **Estatísticas desatualizadas**: `ANALYZE <tabela>`; aumente o alvo de estatísticas em colunas assimétricas; estatísticas estendidas para colunas correlacionadas.
+- **N+1**: uma consulta por linha vinda do código da aplicação. Agrupe com `IN`/`ANY($1)` ou um join. Aparece nos traces, não em planos isolados.
+- **Paginação por offset**: troque por keyset (`WHERE (created_at, id) < ($1, $2) ORDER BY created_at DESC, id DESC LIMIT n`), alinhado à paginação por cursor de `api-design`.
+- **Dados demais**: `SELECT *` em linhas largas, `LIMIT` faltando, agregações sobre o histórico inteiro. Selecione as colunas necessárias; pré-agregue se for um relatório.
+- **`OR` entre colunas** impedindo o uso do índice: reescreva como `UNION ALL`.
+- **Subconsultas correlacionadas**: reescreva como joins ou `LATERAL`.
 
-## Verify
+## Verifique
 
-Re-run the same `EXPLAIN (ANALYZE, BUFFERS)` after the change, on the same data, and compare time and buffers. Check the write cost of any new index on hot tables. Remove indexes the change made unused (`pg_stat_user_indexes.idx_scan = 0` over a representative period).
+Rode de novo o mesmo `EXPLAIN (ANALYZE, BUFFERS)` depois da mudança, sobre os mesmos dados, e compare tempo e buffers. Verifique o custo de escrita de qualquer índice novo em tabelas quentes. Remova os índices que a mudança deixou sem uso (`pg_stat_user_indexes.idx_scan = 0` num período representativo).
 
-## Format
+## Formato
 
 ```
-## Query
-<SQL, parameters, frequency, current duration>
+## Consulta
+<SQL, parâmetros, frequência, duração atual>
 
-## Diagnosis
-| Plan node | Observation (estimate vs actual, time, buffers) | Cause |
+## Diagnóstico
+| Nó do plano | Observação (estimado vs. real, tempo, buffers) | Causa |
 
-## Fixes (ranked by expected effect / cost)
-| # | Fix | Expected effect | Cost (write overhead, migration, code change) |
+## Correções (ordenadas por efeito esperado / custo)
+| # | Correção | Efeito esperado | Custo (sobrecarga de escrita, migração, mudança de código) |
 
-## Verification
-<plan before → after; numbers>
+## Verificação
+<plano antes → depois; números>
 ```
 
-## Next
+## Próximo
 
-- `data-migrations` to create indexes (`CONCURRENTLY`) or change the schema.
-- `observability`: latency SLI for the affected endpoint, to confirm the effect in production.
+- `data-migrations` para criar índices (`CONCURRENTLY`) ou mudar o esquema.
+- `observability`: SLI de latência do endpoint afetado, para confirmar o efeito em produção.
 
-## Avoid
+## Evite
 
-- Adding indexes without reading the plan.
-- Plans from small or unrepresentative data.
-- `EXPLAIN ANALYZE` on writes in production.
-- An index per column instead of one composite index for the query.
-- Query hints or planner settings as a first fix.
-- Claiming an improvement without before/after numbers.
+- Adicionar índices sem ler o plano.
+- Planos de dados pequenos ou não representativos.
+- `EXPLAIN ANALYZE` sobre escritas em produção.
+- Um índice por coluna em vez de um índice composto para a consulta.
+- Hints de consulta ou ajustes do planejador como primeira correção.
+- Afirmar uma melhora sem números de antes e depois.

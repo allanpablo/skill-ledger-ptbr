@@ -1,105 +1,105 @@
 ---
 name: testing
-description: Use when planning or writing tests in any language: turns acceptance criteria, domain invariants, derived methods, state transitions and policies into test cases, follows the codebase's own test idioms, and enforces a regression-safe change workflow.
+description: Use quando planejar ou escrever testes em qualquer linguagem: transforma critérios de aceite, invariantes de domínio, métodos derivados, transições de estado e políticas em casos de teste, segue os próprios idiomas de teste do código e impõe um fluxo de mudança seguro contra regressões.
 ---
 
-# Testing
+# Testes
 
-Tests are insurance against regression: whatever worked yesterday must keep working after today's change. Compiling is not evidence of correctness, static types included.
+Testes são um seguro contra regressão: o que funcionava ontem precisa continuar funcionando depois da mudança de hoje. Compilar não é evidência de correção, inclusive com tipos estáticos.
 
-The default output is a **test plan** (cases in Given/When/Then). Write test code only when the user asks for it.
+A saída padrão é um **plano de testes** (casos em Dado/Quando/Então). Escreva código de teste só quando o usuário pedir.
 
-This skill is language-agnostic: it decides **what** to test and **where**. **How** to write it follows the codebase's idioms. A language skill (e.g. `ts-testing`) adds the idioms for its language; use both together.
+Esta skill é agnóstica de linguagem: decide **o que** testar e **onde**. **Como** escrever segue os idiomas do código. Uma skill de linguagem (por exemplo, `ts-testing`) acrescenta os idiomas dessa linguagem; use as duas juntas.
 
-## Conventions
+## Convenções
 
-- Modeling terms as pt-br followed by en-us, same as the `domain-modeling` skill.
-- Case names in the user's ubiquitous language.
-- Inputs: acceptance criteria from `requirements-gathering`, the model from `domain-modeling`.
+- Termos de modelagem em pt-BR seguidos do en-US, como na skill `domain-modeling`.
+- Nomes dos casos na linguagem ubíqua do usuário.
+- Entradas: critérios de aceite de `requirements-gathering`, o modelo de `domain-modeling`.
 
-## Follow the codebase
+## Siga o código existente
 
-Before planning or writing tests, read the existing ones. Match:
+Antes de planejar ou escrever testes, leia os que já existem. Acompanhe:
 
-- The test framework, runner and assertion style already in use. Don't introduce a new one.
-- File placement and naming (`foo.test.ts`, `foo.spec.ts`, `foo_test.go`, `test_foo.py`, `FooTest.java`, `tests/` folder…).
-- How fakes, fixtures and test data are built.
-- How integration tests are separated from the fast suite (tags, markers, folders, separate commands).
-- The commands CI runs.
+- O framework de testes, o executor e o estilo de asserção já usados. Não introduza outro.
+- Localização e nomes dos arquivos (`foo.test.ts`, `foo.spec.ts`, `foo_test.go`, `test_foo.py`, `FooTest.java`, pasta `tests/`…).
+- Como fakes, fixtures e dados de teste são construídos.
+- Como os testes de integração ficam separados da suíte rápida (tags, marcadores, pastas, comandos separados).
+- Os comandos que o CI executa.
 
-When the codebase has no tests yet, use the language's standard tooling and its most common conventions, with the fewest dependencies.
+Quando o código ainda não tem testes, use as ferramentas padrão da linguagem e suas convenções mais comuns, com o mínimo de dependências.
 
-## Change workflow
+## Fluxo de mudança
 
-Apply to every change, before discussing technique:
+Aplique a toda mudança, antes de discutir técnica:
 
-1. **Bug fix**: write a test that reproduces the bug and fails. Fix. The test passes and stays as protection.
-2. **New feature**: tests ship in the same change. No tests, not done.
-3. **Legacy code without tests**: don't plan a coverage campaign. Cover what you are touching now, one test at a time.
-4. **Coverage percentage is not a goal.** Cover rules, boundaries and past bugs; skip trivia.
-5. **Dependency or runtime upgrade**: run the full suite before merging.
-6. **Uncertain about an approach**: write the test first. It is the cheapest proof of concept.
+1. **Correção de bug**: escreva um teste que reproduza o bug e falhe. Corrija. O teste passa e fica como proteção.
+2. **Funcionalidade nova**: os testes vão na mesma mudança. Sem testes, não está pronto.
+3. **Código legado sem testes**: não planeje uma campanha de cobertura. Cubra o que você está mexendo agora, um teste por vez.
+4. **Percentual de cobertura não é meta.** Cubra regras, limites e bugs passados; pule trivialidades.
+5. **Atualização de dependência ou de runtime**: rode a suíte inteira antes de mesclar.
+6. **Incerteza sobre uma abordagem**: escreva o teste primeiro. É a prova de conceito mais barata.
 
-CI runs the full suite. Locally, run only the modules you are touching.
+O CI roda a suíte inteira. Localmente, rode só os módulos que você está mexendo.
 
-## What to test, by layer
+## O que testar, por camada
 
-| Layer | Test type | Dependencies |
+| Camada | Tipo de teste | Dependências |
 |---|---|---|
-| Domain (VOs, entities, aggregates, policies) | Pure unit tests. This is where most tests live. | None. No mocks. |
-| Application (use cases, domain services) | Unit tests of orchestration and cross-aggregate rules. | Hand-written in-memory fakes implementing the repository interfaces. |
-| Infrastructure (repositories, queues, external clients) | Integration tests against real dependencies (e.g. the real database in a container). | Real services, isolated per test. |
-| HTTP/transport | Handler tests: status codes, payload contract, error mapping. | Use cases replaced by fakes. |
+| Domínio (objetos de valor, entidades, agregados, políticas) | Testes unitários puros. É aqui que mora a maior parte dos testes. | Nenhuma. Sem mocks. |
+| Aplicação (casos de uso, serviços de domínio) | Testes unitários de orquestração e de regras entre agregados. | Fakes em memória escritos à mão, implementando as interfaces de repositório. |
+| Infraestrutura (repositórios, filas, clientes externos) | Testes de integração contra dependências reais (por exemplo, o banco real num container). | Serviços reais, isolados por teste. |
+| HTTP/transporte | Testes de handler: códigos de status, contrato do payload, mapeamento de erros. | Casos de uso substituídos por fakes. |
 
-Prefer fakes to mocks: a fake asserts the outcome; a mock asserts the call sequence and breaks on every refactor.
+Prefira fakes a mocks: um fake verifica o resultado; um mock verifica a sequência de chamadas e quebra a cada refatoração.
 
-## From the domain model to test cases
+## Do modelo de domínio aos casos de teste
 
-When a model from `domain-modeling` exists, derive cases mechanically:
+Quando existe um modelo de `domain-modeling`, derive os casos de forma mecânica:
 
-- **Value Object constructor**: one accepting case per valid shape. One rejecting case per invariant. Boundaries on both sides (e.g., end == start accepted, end one millisecond before start rejected).
-- **Invariant**: at least one case that tries to break it through every public path that could break it, and one case at the exact limit.
-- **Derived method**: typical value, zero/empty value and boundary (e.g., `Duration()` of an instant period is zero; `Contains` at start and at end).
-- **Behavior / state transition**: a transition table. Every valid transition succeeds and changes state. Every invalid transition from every state returns an error and leaves the aggregate unchanged.
-- **Policy**: parameter boundaries. Just below the limit, exactly at it, just above it. If the policy is configurable, test with at least two configurations.
-- **Cross-aggregate rule**: application-layer test using fakes.
-- **Domain event**: assert that it is emitted exactly when the fact happens, and not on rejected operations.
-- **Acceptance criterion**: each Given/When/Then from `requirements-gathering` becomes at least one case at the layer where the behavior lives.
-- **Assumptions and open questions**: no tests. List them as pending until the business confirms them.
+- **Construtor de objeto de valor**: um caso de aceitação por formato válido. Um caso de rejeição por invariante. Limites dos dois lados (por exemplo, fim == início aceito, fim um milissegundo antes do início rejeitado).
+- **Invariante**: pelo menos um caso que tente quebrá-la por cada caminho público que poderia quebrá-la, e um caso exatamente no limite.
+- **Método derivado**: valor típico, valor zero/vazio e limite (por exemplo, a duração de um período instantâneo é zero; `contains` no início e no fim).
+- **Comportamento / transição de estado**: uma tabela de transições. Toda transição válida tem sucesso e muda o estado. Toda transição inválida, a partir de cada estado, devolve erro e deixa o agregado inalterado.
+- **Política**: limites dos parâmetros. Logo abaixo do limite, exatamente nele e logo acima. Se a política é configurável, teste com pelo menos duas configurações.
+- **Regra entre agregados**: teste na camada de aplicação usando fakes.
+- **Evento de domínio**: verifique que ele é emitido exatamente quando o fato acontece, e não em operações rejeitadas.
+- **Critério de aceite**: cada Dado/Quando/Então de `requirements-gathering` vira pelo menos um caso na camada onde o comportamento mora.
+- **Suposições e perguntas em aberto**: sem testes. Liste-as como pendentes até o negócio confirmá-las.
 
-## Practices
+## Práticas
 
-- One test per behavior, named after the behavior. Group cases of the same behavior (tables, parameterized tests).
-- Test the public API. Reach internals only when there is no public path.
-- **Determinism**: time, IDs and randomness are injected, never read from globals inside the domain.
-- Assert on error kinds or types, never on error message strings.
-- Fixtures in files for large inputs; golden files for large outputs, with a way to regenerate them.
-- Property-based or fuzz testing for parsers and VO constructors that accept external input (tax IDs, emails, documents).
-- Integration tests separated from the fast suite, so it stays fast. Each test owns its data: a transaction rolled back at the end, or a dedicated schema.
-- Benchmarks only when performance is a stated requirement.
+- Um teste por comportamento, nomeado pelo comportamento. Agrupe casos do mesmo comportamento (tabelas, testes parametrizados).
+- Teste a API pública. Alcance o interno só quando não houver caminho público.
+- **Determinismo**: tempo, IDs e aleatoriedade são injetados, nunca lidos de globais dentro do domínio.
+- Verifique tipos ou categorias de erro, nunca o texto da mensagem.
+- Fixtures em arquivos para entradas grandes; golden files para saídas grandes, com um jeito de regenerá-los.
+- Testes baseados em propriedades ou fuzzing para parsers e construtores de objetos de valor que aceitam entrada externa (CPF/CNPJ, e-mails, documentos).
+- Testes de integração separados da suíte rápida, para que ela continue rápida. Cada teste é dono dos seus dados: uma transação revertida no fim, ou um schema dedicado.
+- Benchmarks só quando desempenho é um requisito declarado.
 
-## Plan format
+## Formato do plano
 
 ```
-## <Element> (<Value Object | Aggregate | Policy | Use case>)
+## <Elemento> (<Objeto de Valor | Agregado | Política | Caso de uso>)
 
-| Case | Given | When | Then |
+| Caso | Dado | Quando | Então |
 |---|---|---|---|
-| <name in ubiquitous language> | <state/input> | <action> | <expected result or error> |
+| <nome na linguagem ubíqua> | <estado/entrada> | <ação> | <resultado ou erro esperado> |
 
-Layer: <domain | application | infrastructure | transport>
-Dependencies: <none | fakes: X, Y | real: <database, queue…>>
+Camada: <domínio | aplicação | infraestrutura | transporte>
+Dependências: <nenhuma | fakes: X, Y | reais: <banco, fila…>>
 ```
 
-Close with **Pending**: rules that depend on unconfirmed assumptions and therefore have no tests yet.
+Feche com **Pendentes**: regras que dependem de suposições não confirmadas e por isso ainda não têm testes.
 
-## Avoid
+## Evite
 
-- Testing getters, trivial constructors, generated code or the framework itself.
-- Calling private functions directly to reach coverage.
-- Mocks asserting call order instead of outcomes.
-- Tests that depend on execution order, wall-clock time or shared data.
-- A single giant test covering several behaviors.
-- Introducing a test framework or style the codebase doesn't use.
-- Skipping tests to make a deadline. Cut scope instead.
-- Generating test code without being asked.
+- Testar getters, construtores triviais, código gerado ou o próprio framework.
+- Chamar funções privadas diretamente para atingir cobertura.
+- Mocks que verificam a ordem das chamadas em vez dos resultados.
+- Testes que dependem da ordem de execução, do relógio real ou de dados compartilhados.
+- Um teste gigante cobrindo vários comportamentos.
+- Introduzir um framework ou estilo de teste que o código não usa.
+- Pular testes para cumprir prazo. Corte escopo.
+- Gerar código de teste sem que peçam.

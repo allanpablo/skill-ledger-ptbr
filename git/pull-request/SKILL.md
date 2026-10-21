@@ -1,101 +1,101 @@
 ---
 name: pull-request
-description: Use when opening a pull request or writing its description: reads the branch commits and diff, writes a title and a body with why, what, how to test, risks and rollback, and creates the PR only after approval.
+description: Use quando abrir um pull request ou escrever a descrição dele: lê os commits e o diff do branch, escreve um título e um corpo com o porquê, o quê, como testar, riscos e rollback, e cria o PR só depois da aprovação.
 ---
 
 # Pull Request
 
-A pull request asks a reviewer to trust a change. The description gives them what the diff cannot: why the change exists, where to look, how to verify it and what happens if it goes wrong.
+Um pull request pede a um revisor que confie numa mudança. A descrição dá a ele o que o diff não consegue: por que a mudança existe, onde olhar, como verificá-la e o que acontece se der errado.
 
-The default output is a **proposed title and body**. Create the PR only after the user approves it.
+A saída padrão é um **título e um corpo propostos**. Crie o PR só depois que o usuário aprovar.
 
-## Conventions
+## Convenções
 
-- Inputs: the branch's commits (written with `commit-message`), test results from `testing`, requirement IDs (`RF-NN`, `RN-NN`) from `requirements-gathering`, ADRs when a decision was made.
-- Language: the one used in recent PRs or commits. English when there is no history.
-- Repo rules win: `.github/pull_request_template.md`, `CONTRIBUTING.md`. If a template exists, fill it instead of using the format below.
+- Entradas: os commits do branch (escritos com `commit-message`), os resultados de teste de `testing`, os IDs de requisito (`RF-NN`, `RN-NN`) de `requirements-gathering`, ADRs quando houve uma decisão.
+- Idioma: o usado nos PRs ou commits recentes. Inglês quando não houver histórico.
+- As regras do repositório prevalecem: `.github/pull_request_template.md`, `CONTRIBUTING.md`. Se houver um template, preencha-o em vez de usar o formato abaixo.
 
-## Gather context
+## Reúna o contexto
 
-Read-only, before drafting:
+Somente leitura, antes de redigir:
 
-1. `git branch --show-current` and the base branch (usually `main`).
-2. `git log <base>..HEAD --oneline`: the story of the branch.
-3. `git diff <base>...HEAD --stat`, then the diff of the files that carry the change.
-4. `git status`: uncommitted work means the branch is not ready. Say so, don't open the PR.
-5. Whether the branch is pushed (`git rev-parse --abbrev-ref @{u}`).
-6. Recent merged PRs (`gh pr list --state merged -L 5`) for tone and title style.
+1. `git branch --show-current` e o branch base (normalmente `main`).
+2. `git log <base>..HEAD --oneline`: a história do branch.
+3. `git diff <base>...HEAD --stat`, e depois o diff dos arquivos que carregam a mudança.
+4. `git status`: trabalho sem commit significa que o branch não está pronto. Diga isso; não abra o PR.
+5. Se o branch já foi enviado (`git rev-parse --abbrev-ref @{u}`).
+6. PRs mesclados recentes (`gh pr list --state merged -L 5`), para o tom e o estilo de título.
 
-## Title
+## Título
 
-- Conventional Commits form, like a commit subject: `feat(reports): add CSV export`.
-- A single-commit branch reuses that commit's subject.
-- A multi-commit branch gets a subject for the whole outcome, not the last commit.
-- `!` when any commit in the branch is breaking.
+- No formato Conventional Commits, como o assunto de um commit: `feat(reports): add CSV export`.
+- Um branch com um commit só reutiliza o assunto desse commit.
+- Um branch com vários commits recebe um assunto para o resultado inteiro, não para o último commit.
+- `!` quando qualquer commit do branch for incompatível.
 
-## Body rules
+## Regras do corpo
 
-- **Why first.** One or two sentences on the problem. Link the ticket and requirement IDs.
-- **What**, at the level a reviewer needs: the approach and the files that carry it. Not a file-by-file list.
-- **How to test**: steps a reviewer can run, with commands and expected results. State what was run and its result. Never claim tests passed without running them.
-- **Risks and rollback**: what could break, who is affected, how to undo (revert, feature flag, migration rollback from `data-migrations`).
-- **Breaking changes**: what breaks and how consumers migrate.
-- **Screenshots or recordings** when the UI changes.
-- **Review guidance** for large PRs: where to start, what can be skimmed.
-- Keep it scannable: headings and short bullets. Delete empty sections.
+- **Porquê primeiro.** Uma ou duas frases sobre o problema. Ligue o ticket e os IDs de requisito.
+- **O quê**, no nível que o revisor precisa: a abordagem e os arquivos que a carregam. Não uma lista arquivo por arquivo.
+- **Como testar**: passos que o revisor consegue rodar, com comandos e resultados esperados. Declare o que foi rodado e o resultado. Nunca afirme que os testes passaram sem rodá-los.
+- **Riscos e rollback**: o que pode quebrar, quem é afetado, como desfazer (revert, feature flag, rollback de migração de `data-migrations`).
+- **Mudanças incompatíveis**: o que quebra e como os consumidores migram.
+- **Capturas de tela ou gravações** quando a interface muda.
+- **Orientação de revisão** para PRs grandes: por onde começar, o que pode ser lido por cima.
+- Mantenha fácil de varrer com os olhos: títulos e marcadores curtos. Apague as seções vazias.
 
-## Size
+## Tamanho
 
-A PR that cannot be reviewed in one sitting (roughly 400 changed lines of real code) should be split. Propose the split by commit groups or by vertical slice from `backlog-slicing`. Generated files, lockfiles and moves don't count, but mention them.
+Um PR que não pode ser revisado de uma vez (cerca de 400 linhas alteradas de código real) deve ser dividido. Proponha a divisão por grupos de commits ou por fatia vertical de `backlog-slicing`. Arquivos gerados, lockfiles e movimentações não contam, mas mencione-os.
 
-## Format
+## Formato
 
 ```markdown
-## Why
-<problem, in one or two sentences>. Refs: <ticket>, <RF-NN>
+## Por quê
+<problema, em uma ou duas frases>. Refs: <ticket>, <RF-NN>
 
-## What
-- <approach and main change>
-- <secondary change>
+## O quê
+- <abordagem e mudança principal>
+- <mudança secundária>
 
-## How to test
-1. <command or step> → <expected result>
+## Como testar
+1. <comando ou passo> → <resultado esperado>
 
-Ran: <test command> — <result>
+Rodado: <comando de teste> — <resultado>
 
-## Risks and rollback
-- Risk: <what could break, for whom>
-- Rollback: <revert / flag / migration step>
+## Riscos e rollback
+- Risco: <o que pode quebrar, para quem>
+- Rollback: <revert / flag / passo de migração>
 
-## Breaking changes
-<what breaks and how to migrate>
+## Mudanças incompatíveis
+<o que quebra e como migrar>
 ```
 
-## Workflow
+## Fluxo
 
-1. Gather context.
-2. Draft title and body; flag a split if the PR is too large.
-3. Show them to the user.
-4. On approval: push if needed (`git push -u origin <branch>`), then create the PR with a heredoc:
+1. Reúna o contexto.
+2. Redija título e corpo; sinalize uma divisão se o PR for grande demais.
+3. Mostre-os ao usuário.
+4. Com a aprovação: envie o branch se necessário (`git push -u origin <branch>`) e crie o PR com um heredoc:
    ```sh
-   gh pr create --base <base> --title "<title>" --body-file - <<'EOF'
-   <body>
+   gh pr create --base <base> --title "<título>" --body-file - <<'EOF'
+   <corpo>
    EOF
    ```
-5. Show the PR URL.
+5. Mostre a URL do PR.
 
-Create as draft (`--draft`) when the user says the work is not finished. Never merge, force-push or request reviewers unless asked.
+Crie como rascunho (`--draft`) quando o usuário disser que o trabalho não terminou. Nunca faça merge, force-push ou peça revisores, a menos que peçam.
 
-## Next
+## Próximo
 
-After merge, `release-notes` turns the merged commits into a version and a changelog.
+Depois do merge, `release-notes` transforma os commits mesclados numa versão e num changelog.
 
-## Avoid
+## Evite
 
-- Repeating the commit list as the body.
-- "See code" or an empty description.
-- Claiming tests passed without running them.
-- Hiding risky changes in a large unrelated PR.
-- Inventing ticket IDs or screenshots.
-- Opening the PR, pushing or requesting reviewers without approval.
-- Ignoring the repo's PR template.
+- Repetir a lista de commits como corpo.
+- "Veja o código" ou uma descrição vazia.
+- Afirmar que os testes passaram sem rodá-los.
+- Esconder mudanças arriscadas num PR grande e não relacionado.
+- Inventar IDs de ticket ou capturas de tela.
+- Abrir o PR, enviar o branch ou pedir revisores sem aprovação.
+- Ignorar o template de PR do repositório.

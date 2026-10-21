@@ -1,89 +1,89 @@
 ---
 name: ts-testing
-description: Use when writing or reviewing TypeScript or JavaScript test code: parameterized cases, the project's runner (Vitest, node:test, Jest), hand-written fakes, fake timers and injected clocks, error assertions, HTTP and network isolation, property-based testing, type tests and integration-test isolation. Pairs with the `testing` skill, which decides what to test.
+description: Use quando escrever ou revisar código de teste em TypeScript ou JavaScript: casos parametrizados, o executor do projeto (Vitest, node:test, Jest), fakes escritos à mão, timers falsos e relógios injetados, asserções de erro, isolamento de HTTP e rede, testes baseados em propriedades, testes de tipos e isolamento dos testes de integração. Funciona em par com a skill `testing`, que decide o que testar.
 ---
 
-# TypeScript Testing
+# Testes em TypeScript
 
-TypeScript idioms for test code. The `testing` skill decides **what** to test and at which layer; this one decides **how** it is written in TypeScript or JavaScript. Use both together: plan with `testing`, write with `ts-testing`.
+Idiomas de TypeScript para código de teste. A skill `testing` decide **o que** testar e em qual camada; esta decide **como** isso é escrito em TypeScript ou JavaScript. Use as duas juntas: planeje com `testing`, escreva com `ts-testing`.
 
-Existing conventions in the codebase win over this skill.
+As convenções existentes no código prevalecem sobre esta skill.
 
-## Conventions
+## Convenções
 
-- Use the runner the project already has. When there is none: Vitest for TypeScript projects, `node:test` for small Node packages that want zero dependencies. Don't add Jest to a project that has Vitest, or the reverse.
-- No assertion, mocking or matcher libraries beyond what the runner provides unless the project already uses them.
-- Unit tests next to the code (`order.test.ts`); integration and e2e tests in `test/` with their own config or name pattern.
-- Tests are type-checked like the rest of the code (`tsc --noEmit` covers them). A test that only passes because the runner strips types is not passing.
+- Use o executor que o projeto já tem. Quando não houver nenhum: Vitest para projetos TypeScript, `node:test` para pacotes Node pequenos que querem zero dependências. Não adicione Jest a um projeto que tem Vitest, nem o contrário.
+- Nenhuma biblioteca de asserção, mock ou matcher além do que o executor oferece, a menos que o projeto já a use.
+- Testes unitários junto do código (`order.test.ts`); testes de integração e e2e em `test/`, com config ou padrão de nome próprios.
+- Os testes passam pela checagem de tipos como o resto do código (`tsc --noEmit` os cobre). Um teste que só passa porque o executor remove os tipos não está passando.
 
-## Commands
+## Comandos
 
-- CI gate: the full suite plus the type check, e.g. `tsc --noEmit && vitest run` or `node --test`.
-- Locally, run only what you are touching: `vitest run src/booking`, `vitest -t "<case name>"`, `node --test --test-name-pattern "<name>"`.
-- Fast suite and integration suite are separate commands (`test` and `test:e2e`/`test:integration`).
+- Gate do CI: a suíte inteira mais a checagem de tipos, por exemplo `tsc --noEmit && vitest run` ou `node --test`.
+- Localmente, rode só o que você está mexendo: `vitest run src/booking`, `vitest -t "<nome do caso>"`, `node --test --test-name-pattern "<nome>"`.
+- A suíte rápida e a suíte de integração são comandos separados (`test` e `test:e2e`/`test:integration`).
 
-## Structure
+## Estrutura
 
-- **Parameterized cases**: `it.each` / `test.each` with an array of named objects, or a `for … of` loop over cases calling `test(name, …)`. One table per behavior, not per function. Case names in the ubiquitous language.
-- `describe` groups one behavior; no deep nesting.
-- Black-box by default: import the module's public API. Don't export internals only so tests can reach them.
-- Each test builds its own data; `beforeEach` only for setup that every case truly shares. No state leaking between tests.
+- **Casos parametrizados**: `it.each` / `test.each` com um array de objetos nomeados, ou um `for … of` sobre os casos chamando `test(nome, …)`. Uma tabela por comportamento, não por função. Nomes dos casos na linguagem ubíqua.
+- `describe` agrupa um comportamento; nada de aninhamento profundo.
+- Caixa-preta por padrão: importe a API pública do módulo. Não exporte internos só para os testes alcançarem.
+- Cada teste monta os próprios dados; `beforeEach` só para preparação que todos os casos de fato compartilham. Nenhum estado vazando entre testes.
 
 ```ts
 describe('Period.contains', () => {
-  const period = mustPeriod(start, end); // test helper: builds a valid Period or fails the test
+  const period = mustPeriod(start, end); // helper de teste: cria um Period válido ou falha o teste
 
   it.each([
-    { name: 'at start', at: start, want: true },
-    { name: 'at end', at: end, want: true },
-    { name: 'one millisecond after end', at: new Date(end.getTime() + 1), want: false },
+    { name: 'no início', at: start, want: true },
+    { name: 'no fim', at: end, want: true },
+    { name: 'um milissegundo depois do fim', at: new Date(end.getTime() + 1), want: false },
   ])('$name', ({ at, want }) => {
     expect(period.contains(at)).toBe(want);
   });
 });
 ```
 
-## Dependencies
+## Dependências
 
-- **Fakes**: hand-written in-memory classes implementing the repository interface (`class InMemoryBookingRepository implements BookingRepository`). Structural typing means a plain object also works; keep it typed.
-- **Mocks**: `vi.fn()` / `mock.fn()` only to observe a call that is the behavior itself (an event published, an email sent). Not to replace the system under test's collaborators by default.
-- **Module mocking** (`vi.mock`, `jest.mock`) is a last resort: it couples the test to file paths and hides missing seams. Prefer passing the dependency in.
-- **Time**: domain code receives time as a parameter or an injected clock (`() => Date`); never `new Date()` or `Date.now()` inside the domain. For code with timers, use fake timers (`vi.useFakeTimers()`, `mock.timers.enable()` in `node:test`) and advance them explicitly. Same for IDs and randomness.
-- **HTTP handlers**: the framework's in-process injection (`app.inject()` in Fastify, `supertest` against the Nest/Express app), not a real port.
-- **Outgoing HTTP**: intercept at the network layer (`msw`, or `undici`'s `MockAgent` for built-in `fetch`). Fail the test on any unmatched request.
-- **Environment**: config is passed in; tests never depend on the developer's `.env`.
+- **Fakes**: classes em memória escritas à mão implementando a interface do repositório (`class InMemoryBookingRepository implements BookingRepository`). Com tipagem estrutural, um objeto simples também serve; mantenha-o tipado.
+- **Mocks**: `vi.fn()` / `mock.fn()` só para observar uma chamada que é o próprio comportamento (um evento publicado, um e-mail enviado). Não para substituir por padrão os colaboradores do sistema sob teste.
+- **Mock de módulo** (`vi.mock`, `jest.mock`) é último recurso: acopla o teste a caminhos de arquivo e esconde costuras que faltam. Prefira passar a dependência.
+- **Tempo**: o código de domínio recebe o tempo como parâmetro ou um relógio injetado (`() => Date`); nunca `new Date()` ou `Date.now()` dentro do domínio. Para código com timers, use timers falsos (`vi.useFakeTimers()`, `mock.timers.enable()` no `node:test`) e avance-os explicitamente. O mesmo vale para IDs e aleatoriedade.
+- **Handlers HTTP**: a injeção em processo do framework (`app.inject()` no Fastify, `supertest` contra o app Nest/Express), não uma porta real.
+- **HTTP de saída**: intercepte na camada de rede (`msw`, ou o `MockAgent` do `undici` para o `fetch` embutido). Falhe o teste em qualquer requisição não prevista.
+- **Ambiente**: a configuração é passada; os testes nunca dependem do `.env` do desenvolvedor.
 
-## Errors and comparison
+## Erros e comparação
 
-- Assert on error type or code: `await expect(promise).rejects.toBeInstanceOf(InvalidPeriodError)`, or on a `code` field. Never on the message string.
-- When the code returns results instead of throwing (`Result`/`Either`), assert on the error variant, not on a thrown exception.
-- `toEqual` for value comparison, `toStrictEqual` when `undefined` properties and class identity matter. Use `expect.objectContaining` sparingly; partial assertions hide regressions.
-- Always `await` or `return` assertions on promises. A missing `await` on `rejects` makes the test pass vacuously.
+- Verifique o tipo ou o código do erro: `await expect(promise).rejects.toBeInstanceOf(InvalidPeriodError)`, ou um campo `code`. Nunca o texto da mensagem.
+- Quando o código devolve resultados em vez de lançar (`Result`/`Either`), verifique a variante de erro, não uma exceção lançada.
+- `toEqual` para comparar valores, `toStrictEqual` quando propriedades `undefined` e a identidade da classe importam. Use `expect.objectContaining` com parcimônia; asserções parciais escondem regressões.
+- Sempre faça `await` ou `return` das asserções sobre promises. Um `await` faltando num `rejects` faz o teste passar sem verificar nada.
 
-## Data
+## Dados
 
-- Fixtures in `test/fixtures/`; builders (`aBooking({ … })`) for domain objects with sensible defaults.
-- Snapshots only for large, stable, reviewed outputs (generated documents, serialized contracts). Never for objects you could assert field by field.
-- **Property-based testing** (`fast-check`) for parsers and value-object constructors that accept external input (tax IDs, emails, documents). Seed with the table cases.
-- **Type tests** for public library types: `expectTypeOf` (Vitest) or `tsd`, run in CI.
+- Fixtures em `test/fixtures/`; builders (`aBooking({ … })`) para objetos de domínio com padrões razoáveis.
+- Snapshots só para saídas grandes, estáveis e revisadas (documentos gerados, contratos serializados). Nunca para objetos que você poderia verificar campo a campo.
+- **Testes baseados em propriedades** (`fast-check`) para parsers e construtores de objetos de valor que aceitam entrada externa (CPF/CNPJ, e-mails, documentos). Use os casos da tabela como semente.
+- **Testes de tipos** para tipos públicos de bibliotecas: `expectTypeOf` (Vitest) ou `tsd`, rodando no CI.
 
-## Integration tests
+## Testes de integração
 
-- Separate command and config, so the fast suite stays fast.
-- Real dependencies (PostgreSQL in a container via Testcontainers or a compose service). Each test owns its data: a transaction rolled back at the end, or a dedicated schema/database.
-- No test depends on another test's run order.
+- Comando e config separados, para a suíte rápida continuar rápida.
+- Dependências reais (PostgreSQL num container via Testcontainers ou um serviço do compose). Cada teste é dono dos seus dados: uma transação revertida no fim, ou um schema/banco dedicado.
+- Nenhum teste depende da ordem de execução de outro.
 
 ## Benchmarks
 
-`vitest bench` (or `node:test` with `performance.now()` in a dedicated script) only when performance is a stated requirement. Benchmarks don't run in the fast suite.
+`vitest bench` (ou `node:test` com `performance.now()` num script dedicado) só quando desempenho é um requisito declarado. Benchmarks não rodam na suíte rápida.
 
-## Avoid
+## Evite
 
-- A second test framework or assertion library.
-- `new Date()`, `Math.random()`, `crypto.randomUUID()` or global state inside code under test.
-- Asserting on error message strings.
-- Real `setTimeout` waits or polling without a deadline.
-- `vi.mock` of your own modules as the default way to isolate.
-- Unawaited `expect(...).rejects` / `resolves`.
-- `any` in tests to silence the type checker.
-- Exporting identifiers only so tests can reach them.
+- Um segundo framework de teste ou biblioteca de asserção.
+- `new Date()`, `Math.random()`, `crypto.randomUUID()` ou estado global dentro do código sob teste.
+- Verificar o texto das mensagens de erro.
+- Esperas reais com `setTimeout` ou polling sem prazo.
+- `vi.mock` dos seus próprios módulos como forma padrão de isolar.
+- `expect(...).rejects` / `resolves` sem `await`.
+- `any` nos testes para calar a checagem de tipos.
+- Exportar identificadores só para os testes alcançarem.

@@ -1,89 +1,89 @@
 ---
 name: incident-postmortem
-description: Use after a production incident: writes a blameless postmortem with impact in numbers, a UTC timeline, contributing factors found through 5 Whys, what went well, and owned action items to prevent, detect and mitigate a recurrence.
+description: Use depois de um incidente em produção: escreve um postmortem sem culpados, com o impacto em números, uma linha do tempo em UTC, fatores contribuintes encontrados com os 5 Porquês, o que deu certo e ações com dono para prevenir, detectar e mitigar uma recorrência.
 ---
 
-# Incident Postmortem
+# Postmortem de Incidente
 
-A postmortem turns an incident into learning. It is **blameless**: people acted reasonably with the information and tools they had, so the question is what in the system let the failure happen and spread, not who made the mistake.
+Um postmortem transforma um incidente em aprendizado. Ele é **sem culpados**: as pessoas agiram de forma razoável com a informação e as ferramentas que tinham, então a pergunta é o que no sistema deixou a falha acontecer e se espalhar, não quem errou.
 
-The default output is a **postmortem document**. It is written from the evidence the user provides; anything not backed by evidence is marked as unconfirmed.
+A saída padrão é um **documento de postmortem**. Ele é escrito a partir das evidências que o usuário fornece; o que não tem evidência é marcado como não confirmado.
 
-## Conventions
+## Convenções
 
-- Inputs: alerts, dashboards and logs from `observability`; chat and incident channel transcripts; deploy and change history (`git log`, CI runs); the people involved, through the user.
-- Times in UTC, with the source of each entry.
-- Refer to people by role ("the on-call engineer"), not by name.
-- Language: the user's. Technical terms as used in the team.
-- Unknowns go to **Open questions**. Never invent a timeline entry or a cause.
+- Entradas: alertas, dashboards e logs de `observability`; transcrições do chat e do canal do incidente; histórico de deploys e mudanças (`git log`, execuções do CI); as pessoas envolvidas, por meio do usuário.
+- Horários em UTC, com a fonte de cada entrada.
+- Refira-se às pessoas pelo papel ("a pessoa de plantão"), não pelo nome.
+- Idioma: o do usuário. Termos técnicos como o time os usa.
+- Incógnitas vão para **Perguntas em aberto**. Nunca invente uma entrada na linha do tempo ou uma causa.
 
-## Blameless language
+## Linguagem sem culpados
 
-- Describe actions and decisions, and the context that made them reasonable: "The deploy ran without a canary because the pipeline had no canary stage."
-- Not "X forgot", "X should have", "human error". Human error is a symptom; ask what made the error easy and its effect large.
-- Counterfactuals ("if only they had…") belong in action items, not in the narrative.
+- Descreva ações e decisões, e o contexto que as tornou razoáveis: "O deploy rodou sem canary porque o pipeline não tinha etapa de canary."
+- Não "X esqueceu", "X deveria ter", "erro humano". Erro humano é um sintoma; pergunte o que tornou o erro fácil e o efeito dele grande.
+- Contrafactuais ("se ao menos tivessem…") vão para as ações, não para a narrativa.
 
-## Process
+## Processo
 
-### 1. Impact
-In numbers: duration (start → mitigated → resolved), users or requests affected, error rate, data lost or corrupted, money, SLO error budget spent, contractual or LGPD implications (a personal data breach may require notifying the ANPD: check with `lgpd-compliance`).
+### 1. Impacto
+Em números: duração (início → mitigado → resolvido), usuários ou requisições afetados, taxa de erro, dados perdidos ou corrompidos, dinheiro, orçamento de erro do SLO consumido, implicações contratuais ou de LGPD (um incidente com dados pessoais pode exigir comunicação à ANPD: verifique com `lgpd-compliance`).
 
-### 2. Timeline
-From the first trigger (often a change days earlier) to resolution. Mark the key moments: **trigger**, **detection** (how: alert, customer, chance), **response start**, **mitigation**, **resolution**. Compute time to detect and time to mitigate.
+### 2. Linha do tempo
+Do primeiro gatilho (muitas vezes uma mudança dias antes) até a resolução. Marque os momentos-chave: **gatilho**, **detecção** (como: alerta, cliente, acaso), **início da resposta**, **mitigação**, **resolução**. Calcule o tempo até a detecção e o tempo até a mitigação.
 
-### 3. Contributing factors
-Complex systems rarely fail from one cause. List the factors that combined: the trigger, the latent conditions that let it break things, what delayed detection, and what slowed mitigation. For each, ask "why?" until you reach something the team can change (5 Whys), and stop there.
+### 3. Fatores contribuintes
+Sistemas complexos raramente falham por uma causa só. Liste os fatores que se combinaram: o gatilho, as condições latentes que permitiram que ele quebrasse as coisas, o que atrasou a detecção e o que desacelerou a mitigação. Para cada um, pergunte "por quê?" até chegar a algo que o time consiga mudar (5 Porquês), e pare aí.
 
-### 4. What went well, what went badly, where we got lucky
-Luck is a finding: it marks a defense that doesn't exist yet.
+### 4. O que deu certo, o que deu errado, onde tivemos sorte
+Sorte é um achado: ela marca uma defesa que ainda não existe.
 
-### 5. Action items
-- Each one addresses a contributing factor, and is one of: **prevent** (stop the trigger or the latent condition), **detect** (alert sooner), **mitigate** (smaller impact, faster recovery).
-- Specific, owned (a role or team), ticketed and dated. "Be more careful" is not an action item.
-- Prefer system changes (tests, guards, automation, alerts) over process reminders.
-- A few completed items beat a long list that rots.
+### 5. Ações
+- Cada uma trata de um fator contribuinte e é de um destes tipos: **prevenir** (impedir o gatilho ou a condição latente), **detectar** (alertar mais cedo), **mitigar** (impacto menor, recuperação mais rápida).
+- Específicas, com dono (um papel ou time), com ticket e com data. "Ter mais cuidado" não é uma ação.
+- Prefira mudanças no sistema (testes, proteções, automação, alertas) a lembretes de processo.
+- Poucas ações concluídas valem mais que uma lista longa que apodrece.
 
-## Format
+## Formato
 
 ```
-# Postmortem: <title> — <date>
-Status: <draft | reviewed> · Severity: <SEV-n> · Authors: <roles>
+# Postmortem: <título> — <data>
+Status: <rascunho | revisado> · Severidade: <SEV-n> · Autores: <papéis>
 
-## Summary
-<3–4 sentences: what happened, impact, cause in short, current state>
+## Resumo
+<3–4 frases: o que aconteceu, impacto, causa em resumo, estado atual>
 
-## Impact
-| Metric | Value |
+## Impacto
+| Métrica | Valor |
 
-## Timeline (UTC)
-| Time | Event | Source |
-Time to detect: … · Time to mitigate: … · Time to resolve: …
+## Linha do tempo (UTC)
+| Horário | Evento | Fonte |
+Tempo até detectar: … · Tempo até mitigar: … · Tempo até resolver: …
 
-## Contributing factors
-### <factor>
-<description> — Why chain: … → …
+## Fatores contribuintes
+### <fator>
+<descrição> — Cadeia de porquês: … → …
 
-## What went well / badly / lucky
+## O que deu certo / errado / onde tivemos sorte
 
-## Action items
-| # | Action | Type (prevent/detect/mitigate) | Factor | Owner | Ticket | Due |
+## Ações
+| # | Ação | Tipo (prevenir/detectar/mitigar) | Fator | Dono | Ticket | Prazo |
 
-## Open questions
+## Perguntas em aberto
 ```
 
-## Next
+## Próximo
 
-- `requirements-gathering`: new `RNF-NN` from action items.
-- `testing`: a regression test for the failure mode.
-- `observability`: new alerts or SLO changes for the detection gaps.
-- `architecture-decision-record` when the fix is a design change.
-- `executive-writing` for a short summary to leadership or customers.
+- `requirements-gathering`: `RNF-NN` novos a partir das ações.
+- `testing`: um teste de regressão para o modo de falha.
+- `observability`: alertas novos ou mudanças de SLO para as lacunas de detecção.
+- `architecture-decision-record` quando a correção for uma mudança de design.
+- `executive-writing` para um resumo curto à liderança ou aos clientes.
 
-## Avoid
+## Evite
 
-- Names and blame, including implied blame ("despite the runbook…").
-- A single root cause when several factors combined.
-- Action items without an owner or a date.
-- "Monitor more closely" or "be more careful" as actions.
-- Timelines rebuilt from memory without sources.
-- Publishing before the people involved reviewed it.
+- Nomes e culpa, inclusive culpa implícita ("apesar do runbook…").
+- Uma única causa raiz quando vários fatores se combinaram.
+- Ações sem dono ou sem data.
+- "Monitorar mais de perto" ou "ter mais cuidado" como ações.
+- Linhas do tempo reconstruídas de memória, sem fontes.
+- Publicar antes de as pessoas envolvidas revisarem.
