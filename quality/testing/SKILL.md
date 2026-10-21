@@ -9,7 +9,7 @@ Tests are insurance against regression: whatever worked yesterday must keep work
 
 The default output is a **test plan** (cases in Given/When/Then). Write test code only when the user asks for it.
 
-This skill is language-agnostic: it decides **what** to test and **where**. **How** to write it follows the codebase's idioms. A language skill (e.g. `go-testing`) adds the idioms for its language; use both together.
+This skill is language-agnostic: it decides **what** to test and **where**. **How** to write it follows the codebase's idioms. A language skill (e.g. `ts-testing`) adds the idioms for its language; use both together.
 
 ## Conventions
 
@@ -22,7 +22,7 @@ This skill is language-agnostic: it decides **what** to test and **where**. **Ho
 Before planning or writing tests, read the existing ones. Match:
 
 - The test framework, runner and assertion style already in use. Don't introduce a new one.
-- File placement and naming (`foo_test.go`, `foo.test.ts`, `test_foo.py`, `FooTest.java`, `tests/` folder…).
+- File placement and naming (`foo.test.ts`, `foo.spec.ts`, `foo_test.go`, `test_foo.py`, `FooTest.java`, `tests/` folder…).
 - How fakes, fixtures and test data are built.
 - How integration tests are separated from the fast suite (tags, markers, folders, separate commands).
 - The commands CI runs.
@@ -57,7 +57,7 @@ Prefer fakes to mocks: a fake asserts the outcome; a mock asserts the call seque
 
 When a model from `domain-modeling` exists, derive cases mechanically:
 
-- **Value Object constructor**: one accepting case per valid shape. One rejecting case per invariant. Boundaries on both sides (e.g., end == start accepted, end one nanosecond before start rejected).
+- **Value Object constructor**: one accepting case per valid shape. One rejecting case per invariant. Boundaries on both sides (e.g., end == start accepted, end one millisecond before start rejected).
 - **Invariant**: at least one case that tries to break it through every public path that could break it, and one case at the exact limit.
 - **Derived method**: typical value, zero/empty value and boundary (e.g., `Duration()` of an instant period is zero; `Contains` at start and at end).
 - **Behavior / state transition**: a transition table. Every valid transition succeeds and changes state. Every invalid transition from every state returns an error and leaves the aggregate unchanged.

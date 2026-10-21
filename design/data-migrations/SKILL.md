@@ -12,7 +12,7 @@ The default output is a **schema and an ordered migration plan**. Write migratio
 ## Conventions
 
 - Inputs: aggregates, value objects and invariants from `domain-modeling`; query patterns from `api-design`; retention and classification from `lgpd-compliance`.
-- Follow the codebase: its database, migration tool (`golang-migrate`, `goose`, Flyway, Alembic, Prisma…), naming style and file layout. Never mix tools.
+- Follow the codebase: its database, migration tool (Prisma Migrate, Drizzle Kit, TypeORM, Knex, `node-pg-migrate`, Flyway…), naming style and file layout. Never mix tools.
 - Default dialect is PostgreSQL. Say so when a feature is dialect-specific.
 - Unknown data volumes or traffic go to **Open questions**: they decide whether a step needs batching.
 

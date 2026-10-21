@@ -37,11 +37,11 @@ Every prompt has these sections, in this order:
 5. **Constraints**:
    - follow existing conventions found in step 0;
    - no new dependencies without asking;
-   - tests ship with the change (per `testing` / `go-testing`);
+   - tests ship with the change (per `testing` / `ts-testing`);
    - no unrelated refactors, renames or formatting;
    - no changes to the contract (the other side depends on it).
 6. **Out of scope**: what not to do, explicitly (the other side, future stories, migrations owned by someone else).
-7. **Done when**: commands that must pass (`go test ./... -race`, `npm test`, linters, build), and the acceptance criteria demonstrated.
+7. **Done when**: commands that must pass (`tsc --noEmit`, `npm test`, linters, build, as the repo defines them), and the acceptance criteria demonstrated.
 8. **Stop and ask if**: the contract is impossible as written, a rule is ambiguous, the change needs a migration or a new dependency, or step 0 finds an existing implementation.
 9. **Deliver**: a summary of changed files, how it was tested, and a proposed commit message (`commit-message`).
 
@@ -66,7 +66,7 @@ Omit a side when the story touches only one, and say so.
 
 ## Next
 
-- After the agent runs: `go-code-review` (or the language's review), then `commit-message` and `pull-request`.
+- After the agent runs: `ts-code-review` (or the language's review), then `commit-message` and `pull-request`.
 - If step 0 reveals a design question: `architecture-decision-record` or `technical-spike` before continuing.
 
 ## Avoid

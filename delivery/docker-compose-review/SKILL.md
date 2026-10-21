@@ -42,10 +42,10 @@ The default output is a **findings table and a parity matrix**. Edit files only 
 
 **Images**
 - Base images pinned to a version (and digest for production). No `latest`.
-- Multi-stage builds; final image minimal (distroless or slim); for Go, a static binary on `scratch`/distroless.
+- Multi-stage builds; final image minimal (distroless or slim); for Node, only the built output and production dependencies (`npm ci --omit=dev`), never the dev toolchain or source maps you don't ship.
 - Runs as a non-root `USER`. Read-only root filesystem where possible.
 - `.dockerignore` excludes `.git`, local env files and build outputs.
-- Layer order maximizes cache: dependencies (`go.mod`/`go.sum`) before source.
+- Layer order maximizes cache: `package.json` + lockfile and the install step before the source.
 
 **Resources**
 - Memory and CPU limits on services that can run away. Log rotation configured for the logging driver.

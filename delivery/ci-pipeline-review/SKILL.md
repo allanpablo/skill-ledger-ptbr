@@ -12,7 +12,7 @@ The default output is a **findings table**. Edit workflow files only when the us
 ## Conventions
 
 - Scope: `.github/workflows/*.yml`, composite actions in `.github/actions/`, and the repo settings the user can share (branch protection, required checks, environments).
-- Inputs: the commands the project actually uses (Makefile, `go test`, package scripts) and the testing split from `testing` (fast suite vs integration).
+- Inputs: the commands the project actually uses (package scripts, Makefile) and the testing split from `testing` (fast suite vs integration).
 - Existing structure wins unless it causes a finding.
 - Every finding cites `file:line` and a reason.
 
@@ -24,14 +24,14 @@ The default output is a **findings table**. Edit workflow files only when the us
 - Scheduled and manual (`workflow_dispatch`) triggers have a purpose.
 
 **Speed and caching**
-- Dependency cache keyed on lockfiles (`actions/setup-go` with `cache: true` keyed on `go.sum`; `setup-node` with lockfile).
+- Dependency cache keyed on lockfiles (`actions/setup-node` with `cache: npm|pnpm|yarn`, installs with `npm ci` / `pnpm install --frozen-lockfile`).
 - Build/test cache where the tool supports it. Docker layer cache (`cache-from`/`cache-to: type=gha`).
 - Independent jobs run in parallel; `needs:` only for real dependencies.
-- Matrix only where it pays (supported versions or OSes the project actually ships). `fail-fast` stated deliberately.
+- Matrix only where it pays (Node versions in `engines`, or OSes the project actually ships). `fail-fast` stated deliberately.
 - `timeout-minutes` on every job.
 
 **Gates**
-- Order: format/lint → unit tests (`-race` for Go) → build → integration tests → deploy.
+- Order: format/lint → type check (`tsc --noEmit`) → unit tests → build → integration tests → deploy.
 - The same commands developers run locally (`make test`), not a separate script that drifts.
 - Required status checks on the default branch match the job names. A renamed job silently drops its gate.
 - Deploys go through `environment:` with protection rules; production needs approval or a release tag.

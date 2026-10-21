@@ -13,7 +13,7 @@ The output is a **context map and a relationship table**. It describes the curre
 
 - Strategic terms as pt-br followed by en-us: Contexto Delimitado (Bounded Context), Subdomínio (Subdomain), Núcleo (Core), Suporte (Supporting), Genérico (Generic), Mapa de Contextos (Context Map), Montante (Upstream), Jusante (Downstream), Kernel Compartilhado (Shared Kernel), Camada Anticorrupção (Anticorruption Layer), Serviço de Host Aberto (Open Host Service), Linguagem Publicada (Published Language).
 - Inputs: candidate contexts and pivotal events from `event-storming`; contexts from `domain-modeling` step 2; teams and existing systems from the user.
-- A context is a model boundary, not a deployment unit. It can be a package in a monolith (see `go-package-layout`).
+- A context is a model boundary, not a deployment unit. It can be a folder or module in a monolith (see `ts-module-layout`).
 - Unknown ownership or team structure goes to **Open questions**.
 
 ## Process
@@ -70,7 +70,7 @@ flowchart LR
 ## Next
 
 - `domain-modeling` per context.
-- `go-package-layout`: one top-level package per context.
+- `ts-module-layout`: one top-level folder (or NestJS module) per context.
 - `api-design`: Open Host Services and published events become contracts.
 - `architecture-decision-record` for relationship choices that are expensive to reverse.
 

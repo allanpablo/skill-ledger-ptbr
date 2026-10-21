@@ -64,7 +64,7 @@ MoSCoW per functional requirement: **Must** (without it the system has no purpos
 What was assumed without confirmation, and what must still be asked, of whom. Unknowns are listed, never filled in with guesses. When key information is missing, a precise, targeted list of questions is the deliverable; prefer it over a specification built on assumptions.
 
 ### 10. Handoff
-Note what goes where: business rules and glossary → `domain-modeling`; acceptance criteria → `testing` (plus the language skill, e.g. `go-testing`); personal data → `lgpd-compliance`; technical uncertainties → `technical-spike`.
+Note what goes where: business rules and glossary → `domain-modeling`; acceptance criteria → `testing` (plus the language skill, e.g. `ts-testing`); personal data → `lgpd-compliance`; technical uncertainties → `technical-spike`.
 
 ## Output format
 

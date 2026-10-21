@@ -36,13 +36,13 @@ Personal skills for engineering and app production, grouped by purpose. Each ski
 |---|---|
 | [testing](quality/testing/SKILL.md) | Decide what to test and where, in any language, following the codebase's idioms. |
 
-### go
+### typescript
 | Skill | Purpose |
 |---|---|
-| [go-package-layout](go/go-package-layout/SKILL.md) | Organize packages by context, without cycles or generic folders. |
-| [go-concurrency-patterns](go/go-concurrency-patterns/SKILL.md) | Choose worker pools, errgroup, cancellation and backpressure deliberately. |
-| [go-testing](go/go-testing/SKILL.md) | Go idioms for writing the tests. Use with `testing`. |
-| [go-code-review](go/go-code-review/SKILL.md) | Review Go code for errors, concurrency, leaks, coupling and idioms. |
+| [ts-module-layout](typescript/ts-module-layout/SKILL.md) | Organize modules by context, without cycles, barrel files or generic folders; enforce the rules in CI. |
+| [ts-async-patterns](typescript/ts-async-patterns/SKILL.md) | Choose bounded concurrency, AbortSignal timeouts, backpressure and graceful shutdown deliberately. |
+| [ts-testing](typescript/ts-testing/SKILL.md) | TypeScript/JavaScript idioms for writing the tests. Use with `testing`. |
+| [ts-code-review](typescript/ts-code-review/SKILL.md) | Review TS/JS code for type safety, boundaries, errors, async leaks, coupling and idioms. |
 
 ### security
 | Skill | Purpose |
@@ -87,9 +87,9 @@ Personal skills for engineering and app production, grouped by purpose. Each ski
 
 ## Typical chain
 
-`product-evaluation` → `requirements-elicitation` → `event-storming` → `requirements-gathering` → `backlog-slicing` → `bounded-context-mapping` → `domain-modeling` / `api-design` / `data-migrations` / `go-package-layout` / `architecture-decision-record` / `technical-spike` → `threat-modeling` → `prompt-spec` (when an agent implements) → `testing` + `go-testing` → `go-code-review` → `observability` → `commit-message` → `pull-request` → `ci-pipeline-review` → `release-checklist` → `release-notes` → `executive-writing`
+`product-evaluation` → `requirements-elicitation` → `event-storming` → `requirements-gathering` → `backlog-slicing` → `bounded-context-mapping` → `domain-modeling` / `api-design` / `data-migrations` / `ts-module-layout` / `architecture-decision-record` / `technical-spike` → `threat-modeling` → `prompt-spec` (when an agent implements) → `testing` + `ts-testing` → `ts-code-review` → `observability` → `commit-message` → `pull-request` → `ci-pipeline-review` → `release-checklist` → `release-notes` → `executive-writing`
 
-`lgpd-compliance` runs alongside any step that touches personal data. `commit-message` closes any step that changes the repository. `go-concurrency-patterns` applies whenever Go code needs concurrency, and `docker-compose-review` whenever compose files or Dockerfiles change. `query-performance` and `incident-postmortem` run on demand in production.
+`lgpd-compliance` runs alongside any step that touches personal data. `commit-message` closes any step that changes the repository. `ts-async-patterns` applies whenever TypeScript/JavaScript code needs concurrency, and `docker-compose-review` whenever compose files or Dockerfiles change. `query-performance` and `incident-postmortem` run on demand in production.
 
 ## Installing
 
