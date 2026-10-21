@@ -46,6 +46,13 @@ Os nomes das skills (`name`) ficam em inglês porque são identificadores: é po
 | [ts-testing](typescript/ts-testing/SKILL.md) | Idiomas de TypeScript/JavaScript para escrever os testes. Use com `testing`. |
 | [ts-code-review](typescript/ts-code-review/SKILL.md) | Revisa código TS/JS: segurança de tipos, fronteiras, erros, vazamentos assíncronos, acoplamento e idiomas. |
 
+### frontend
+| Skill | Finalidade |
+|---|---|
+| [frontend-architecture](frontend/frontend-architecture/SKILL.md) | Organiza um front-end React/Next.js por funcionalidade: Server × Client Components, estado do servidor × do cliente, formulários e fronteiras de erro. |
+| [accessibility-review](frontend/accessibility-review/SKILL.md) | Revisa telas contra a WCAG 2.2 AA com ferramentas e testes manuais (teclado, leitor de tela, contraste). |
+| [web-performance](frontend/web-performance/SKILL.md) | Diagnostica LCP, INP e CLS com dados de campo e de laboratório e propõe correções medidas. |
+
 ### security
 | Skill | Finalidade |
 |---|---|
@@ -64,6 +71,7 @@ Os nomes das skills (`name`) ficam em inglês porque são identificadores: é po
 | [ci-pipeline-review](delivery/ci-pipeline-review/SKILL.md) | Revisa o GitHub Actions: cache, matriz, gates, segredos e permissões. |
 | [docker-compose-review](delivery/docker-compose-review/SKILL.md) | Revisa healthchecks, redes, volumes, imagens e paridade dev/prod. |
 | [release-checklist](delivery/release-checklist/SKILL.md) | Verificação de go/no-go de migrações, flags, rollback, observabilidade e comunicação. |
+| [dependency-upgrade](delivery/dependency-upgrade/SKILL.md) | Atualiza dependências com segurança: um major por vez, changelogs lidos, conflitos de peer sem forçar. |
 
 ### ai
 | Skill | Finalidade |
@@ -89,9 +97,9 @@ Os nomes das skills (`name`) ficam em inglês porque são identificadores: é po
 
 ## Encadeamento típico
 
-`product-evaluation` → `requirements-elicitation` → `event-storming` → `requirements-gathering` → `backlog-slicing` → `bounded-context-mapping` → `domain-modeling` / `api-design` / `data-migrations` / `ts-module-layout` / `architecture-decision-record` / `technical-spike` → `threat-modeling` → `prompt-spec` (quando um agente implementa) → `testing` + `ts-testing` → `ts-code-review` → `observability` → `commit-message` → `pull-request` → `ci-pipeline-review` → `release-checklist` → `release-notes` → `executive-writing`
+`product-evaluation` → `requirements-elicitation` → `event-storming` → `requirements-gathering` → `backlog-slicing` → `bounded-context-mapping` → `domain-modeling` / `api-design` / `data-migrations` / `ts-module-layout` / `architecture-decision-record` / `technical-spike` → `frontend-architecture` → `threat-modeling` → `prompt-spec` (quando um agente implementa) → `testing` + `ts-testing` → `ts-code-review` → `observability` → `commit-message` → `pull-request` → `ci-pipeline-review` → `release-checklist` → `release-notes` → `executive-writing`
 
-`lgpd-compliance` acompanha qualquer passo que mexa com dados pessoais. `commit-message` fecha qualquer passo que altere o repositório. `ts-async-patterns` se aplica sempre que código TypeScript/JavaScript precisar de concorrência, e `docker-compose-review` sempre que arquivos compose ou Dockerfiles mudarem. `query-performance` e `incident-postmortem` rodam sob demanda, em produção.
+`lgpd-compliance` acompanha qualquer passo que mexa com dados pessoais. `commit-message` fecha qualquer passo que altere o repositório. `ts-async-patterns` se aplica sempre que código TypeScript/JavaScript precisar de concorrência, e `docker-compose-review` sempre que arquivos compose ou Dockerfiles mudarem. `accessibility-review` e `web-performance` acompanham toda tela nova ou alterada. `dependency-upgrade` roda sempre que pacotes ou o runtime mudam. `query-performance` e `incident-postmortem` rodam sob demanda, em produção.
 
 ## Instalação
 
